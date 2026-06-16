@@ -1,0 +1,66 @@
+{
+  "HVIGOR_OHOS_PLUGIN": {
+    "MODULES": [
+      {
+        "MODULE_NAME": "1043bfc77febe75fafec0c4309faccf1",
+        "API_TYPE": "stageMode",
+        "INCREMENTAL_TASKS": {
+          "COMPILE_ARKTS": true
+        }
+      }
+    ],
+    "NATIVE_COMPILER": "Default",
+    "BUILD_MODE": "debug"
+  },
+  "HVIGOR": {
+    "IS_INCREMENTAL": true,
+    "IS_DAEMON": true,
+    "IS_PARALLEL": true,
+    "IS_HVIGORFILE_TYPE_CHECK": false,
+    "TASK_TIME": {
+      "1043bfc77febe75fafec0c4309faccf1": {
+        "CreateModuleInfo": 565500,
+        "ConfigureCmake": 407200,
+        "PreCheckSyscap": 534900,
+        "GeneratePkgContextInfo": 3752800,
+        "ProcessIntegratedHsp": 2033400,
+        "BuildNativeWithCmake": 429300,
+        "SyscapTransform": 2061600,
+        "ProcessStartupConfig": 869700,
+        "BuildNativeWithNinja": 458500,
+        "BuildJS": 1836900,
+        "CompileArkTS": 936090700,
+        "ProcessCompiledResources": 434800,
+        "PackageHap": 46447000,
+        "PackingCheck": 3487700,
+        "SignHap": 1308200,
+        "CollectDebugSymbol": 743500,
+        "assembleHap": 161200
+      }
+    },
+    "APIS": [
+      "getHvigorConfig",
+      "getRootNodeDescriptor",
+      "getChildNode",
+      "getNodeByName",
+      "getAllNodes",
+      "getRootNode",
+      "getNodeName",
+      "getNodePath",
+      "subNodes",
+      "getExtraOption",
+      "getExtParam",
+      "getExtParams",
+      "getProperty",
+      "getProperties",
+      "getProductName",
+      "nodesEvaluated",
+      "getParameter",
+      "getCommandEntryTask",
+      "getStartParams"
+    ],
+    "CONFIG_PROPERTIES": {},
+    "TOTAL_TIME": 1169464700,
+    "BUILD_ID": "202601031506054350"
+  }
+}

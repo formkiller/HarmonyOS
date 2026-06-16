@@ -1,0 +1,376 @@
+[2026-01-03T15:06:05.570] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithNinja
+[2026-01-03T15:06:05.570] [DEBUG] debug-file - entry : default@BuildNativeWithNinja cost memory 0.02315521240234375
+[2026-01-03T15:06:05.570] [DEBUG] debug-file - runTaskFromQueue task cost before running: 135 ms 
+[2026-01-03T15:06:05.570] [INFO] debug-file - Finished :entry:default@BuildNativeWithNinja... after 1 ms 
+[2026-01-03T15:06:05.571] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@ProcessResource
+[2026-01-03T15:06:05.573] [DEBUG] debug-file - Executing task :entry:default@ProcessResource
+[2026-01-03T15:06:05.573] [DEBUG] debug-file - Task 'entry:default@ProcessResource' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:05.575] [DEBUG] debug-file - Incremental task entry:default@ProcessResource pre-execution cost: 2 ms .
+[2026-01-03T15:06:05.575] [DEBUG] debug-file - entry : default@ProcessResource cost memory -1.6426620483398438
+[2026-01-03T15:06:05.577] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessResource...  
+[2026-01-03T15:06:05.578] [DEBUG] debug-file - Executing task :entry:default@GenerateLoaderJson
+[2026-01-03T15:06:05.578] [DEBUG] debug-file - Task 'entry:default@GenerateLoaderJson' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:05.583] [DEBUG] debug-file - Incremental task entry:default@GenerateLoaderJson pre-execution cost: 3 ms .
+[2026-01-03T15:06:05.583] [DEBUG] debug-file - entry : default@GenerateLoaderJson cost memory 0.42855072021484375
+[2026-01-03T15:06:05.585] [INFO] debug-file - UP-TO-DATE :entry:default@GenerateLoaderJson...  
+[2026-01-03T15:06:05.585] [DEBUG] debug-file - Executing task :entry:default@ProcessLibs
+[2026-01-03T15:06:05.587] [DEBUG] debug-file - Incremental task entry:default@ProcessLibs pre-execution cost: 1 ms .
+[2026-01-03T15:06:05.587] [DEBUG] debug-file - entry : default@ProcessLibs cost memory 0.099884033203125
+[2026-01-03T15:06:05.587] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessLibs...  
+[2026-01-03T15:06:05.588] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@CompileResource
+[2026-01-03T15:06:05.588] [DEBUG] debug-file - Executing task :entry:default@CompileResource
+[2026-01-03T15:06:05.596] [DEBUG] debug-file - Incremental task entry:default@CompileResource pre-execution cost: 8 ms .
+[2026-01-03T15:06:05.596] [DEBUG] debug-file - entry : default@CompileResource cost memory -0.84423828125
+[2026-01-03T15:06:05.597] [INFO] debug-file - UP-TO-DATE :entry:default@CompileResource...  
+[2026-01-03T15:06:05.598] [DEBUG] debug-file - Executing task :entry:default@DoNativeStrip
+[2026-01-03T15:06:05.598] [DEBUG] debug-file - Task 'entry:default@DoNativeStrip' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:05.599] [DEBUG] debug-file - Incremental task entry:default@DoNativeStrip pre-execution cost: 1 ms .
+[2026-01-03T15:06:05.599] [DEBUG] debug-file - entry : default@DoNativeStrip cost memory 0.08107757568359375
+[2026-01-03T15:06:05.599] [INFO] debug-file - UP-TO-DATE :entry:default@DoNativeStrip...  
+[2026-01-03T15:06:05.600] [DEBUG] debug-file - Executing task :entry:default@CompileArkTS
+[2026-01-03T15:06:05.600] [DEBUG] debug-file - obfuscationOptions: undefined
+[2026-01-03T15:06:05.606] [DEBUG] debug-file - build config:
+[2026-01-03T15:06:05.606] [DEBUG] debug-file - {
+  moduleType: 'entry',
+  perf: 0,
+  targetName: '.default',
+  packageManagerType: 'ohpm',
+  localPropertiesPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\local.properties',
+  isPreview: false,
+  isOhosTest: false,
+  isLocalTest: false,
+  buildMode: 'Debug',
+  hotReloadBuild: undefined,
+  watchMode: 'false',
+  aceProfilePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\resources\\base\\profile',
+  etsLoaderPath: 'E:\\DevEco Studio\\sdk\\default\\openharmony\\ets\\build-tools\\ets-loader',
+  modulePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry',
+  testFrameworkPar: {
+    testMode: undefined,
+    coveragePathFilter: undefined,
+    coverageMode: undefined
+  },
+  needCoverageInsert: false,
+  debugLine: false,
+  projectTopDir: 'F:\\MIPPv2\\Mall_v3\\Mall',
+  compileSdkVersion: 20,
+  compatibleSdkVersion: 17,
+  compatibleSdkVersionStage: undefined,
+  bundleName: 'c***y',
+  etsLoaderVersion: '6.0.0.47',
+  etsLoaderReleaseType: 'Release',
+  aotCompileMode: 'type',
+  apPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\modules.ap',
+  entryModuleName: 'entry',
+  entryModuleVersion: '1.0.0',
+  entryPackageName: 'entry',
+  allModuleNameHash: 'e6e8c40d359e9b9a2bd8a6d640e4c8d2',
+  externalApiPaths: [ 'E:\\DevEco Studio\\sdk\\default\\hms\\ets' ],
+  compilerTypes: [],
+  isCrossplatform: false,
+  hvigorPluginFile: undefined,
+  compilePluginPath: undefined,
+  buildGeneratedProfilePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\generated\\profile\\default',
+  bundleType: 'app',
+  arkTSVersion: undefined,
+  apiVersion: 20,
+  needCompleteSourcesMap: false,
+  isFaMode: false,
+  strictMode: undefined,
+  buildDir: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build',
+  deviceTypes: [ 'phone' ],
+  useNormalizedOHMUrl: false,
+  pkgContextInfo: undefined,
+  ohPackagePathMap: {},
+  dependencyAliasMap: {},
+  permission: { requestPermissions: undefined, definePermissions: undefined },
+  integratedHsp: false,
+  projectArkOption: undefined,
+  sourceMapDir: undefined,
+  branchElimination: false,
+  transformLib: undefined,
+  caseSensitiveCheck: false,
+  tsImportSendable: false,
+  resolveConflictMode: true,
+  depName2RootPath: {},
+  depName2DepInfo: {},
+  rootPathSet: [ 'F:\\MIPPv2\\Mall_v3\\Mall' ],
+  useNativeResolver: true,
+  shouldEmitJs: true,
+  useTscResolve: false,
+  singleFileEmit: false,
+  userProjectConfig: {
+    autoLazyImport: false,
+    allowEmptyBundleName: false,
+    reExportCheckMode: 'noCheck',
+    executionMode: 'memory',
+    usePathPlaceholder: false,
+    writeRollupCache: true,
+    isExpandImportEnabled: false,
+    expandImportExclude: '',
+    ignoreCrossplatformCheck: false,
+    isPreloadSoEnabled: false
+  },
+  skipOhModulesLint: false,
+  executionMode: 'memory',
+  autoLazyImport: false,
+  allowEmptyBundleName: false,
+  reExportCheckMode: 'noCheck',
+  usePathPlaceholder: false,
+  writeRollupCache: true,
+  isExpandImportEnabled: false,
+  expandImportExclude: '',
+  ignoreCrossplatformCheck: false,
+  isPreloadSoEnabled: false,
+  arkCompileCachePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule',
+  aceModuleJsonPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\ark_module.json',
+  appResource: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\ResourceTable.txt',
+  rawFileResource: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\resources\\rawfile',
+  resourceTableHash: '61da77913de3ecd6d8aa7f66a83f75ab',
+  runtimeOS: 'HarmonyOS',
+  sdkInfo: 'false:20:6.0.0.47:Release',
+  aceModuleRoot: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\src\\main\\ets',
+  compileMode: 'esmodule',
+  aceSuperVisualPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\src\\main\\supervisual',
+  aceBuildJson: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\loader\\default\\loader.json',
+  cachePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\debug',
+  aceModuleBuild: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\loader_out\\default\\ets',
+  supportChunks: true,
+  declaredFilesPath: undefined,
+  shouldCollectDirectImportees: false,
+  isByteCodeHarOptimize: false,
+  expandImportPath: undefined,
+  pkgNameToPkgBriefInfo: {
+    entry: {
+      pkgRoot: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry',
+      originalSourceRoots: undefined,
+      sourceRoots: [Array],
+      pkgName: 'entry'
+    }
+  },
+  projectModel: {
+    'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\src\\main': {
+      moduleName: 'entry',
+      modulePkgPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry',
+      belongProjectPath: 'F:\\MIPPv2\\Mall_v3\\Mall'
+    },
+    'F:\\MIPPv2\\Mall_v3\\Mall\\entry': {
+      moduleName: 'entry',
+      modulePkgPath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry',
+      belongProjectPath: 'F:\\MIPPv2\\Mall_v3\\Mall'
+    },
+    'F:\\MIPPv2\\Mall_v3\\Mall': {
+      moduleName: 'Mall',
+      modulePkgPath: 'F:\\MIPPv2\\Mall_v3\\Mall',
+      belongProjectPath: 'F:\\MIPPv2\\Mall_v3\\Mall'
+    }
+  },
+  pkgJsonFileHash: '73952b0c20fc6d4c363e85190646ec08',
+  allModulePaths: [ 'F:\\MIPPv2\\Mall_v3\\Mall\\entry' ],
+  routerMap: {},
+  obfuscationOptions: undefined,
+  byteCodeHarToDependencyKeys: undefined,
+  compileBlockPkg: [],
+  mockParams: {
+    decorator: '@MockSetup',
+    packageName: '@ohos/hamock',
+    etsSourceRootPath: 'src/main/ets',
+    mockConfigPath: undefined,
+    mockConfigKey2ModuleInfo: {},
+    source2ModuleIdMap: {}
+  },
+  copyCodeResourceEnable: true,
+  copyCodeResourceExcludes: [],
+  copyCodeResourceIncludes: undefined,
+  uiTransformOptimization: false,
+  sdkPath: 'E:/DevEco Studio/sdk',
+  needPreloadSoFileSet: {},
+  preloadSoFilePath: 'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\preload\\default\\preload.json',
+  useSourceHash: false,
+  localModuleParamMap: {},
+  otherPaths: {
+    'entry/*': [
+      '..\\*',
+      '..\\..\\..\\build\\default\\generated\\profile\\default\\*'
+    ]
+  },
+  collectImportersConfig: undefined
+}
+[2026-01-03T15:06:05.607] [DEBUG] debug-file - Compile arkts with external api path: E:\DevEco Studio\sdk\default\hms\ets
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - default@CompileArkTS work[6] is submitted.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - default@CompileArkTS work[6] is pushed to ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[15] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[14] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[13] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[12] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[11] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[10] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[9] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[8] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[7] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[6] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - A work dispatched to worker[5] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - default@CompileArkTS work[6] has been dispatched to worker[4].
+[2026-01-03T15:06:05.608] [DEBUG] debug-file - default@CompileArkTS work[6] is dispatched.
+[2026-01-03T15:06:05.609] [DEBUG] debug-file - CopyResources startTime: 2156292313600
+[2026-01-03T15:06:05.609] [DEBUG] debug-file - default@CompileArkTS work[7] is submitted.
+[2026-01-03T15:06:05.609] [DEBUG] debug-file - default@CompileArkTS work[7] is pushed to ready queue.
+[2026-01-03T15:06:05.609] [DEBUG] debug-file - A work dispatched to worker[15] failed because unable to get work from ready queue.
+[2026-01-03T15:06:05.609] [DEBUG] debug-file - Create  resident worker with id: 14.
+[2026-01-03T15:06:05.610] [DEBUG] debug-file - default@CompileArkTS work[7] has been dispatched to worker[14].
+[2026-01-03T15:06:05.610] [DEBUG] debug-file - default@CompileArkTS work[7] is dispatched.
+[2026-01-03T15:06:05.610] [DEBUG] debug-file - entry : default@CompileArkTS cost memory 1.1037826538085938
+[2026-01-03T15:06:05.612] [DEBUG] debug-file - Executing task :entry:default@BuildJS
+[2026-01-03T15:06:05.613] [DEBUG] debug-file - entry : default@BuildJS cost memory 0.11914825439453125
+[2026-01-03T15:06:05.613] [DEBUG] debug-file - runTaskFromQueue task cost before running: 178 ms 
+[2026-01-03T15:06:05.614] [INFO] debug-file - Finished :entry:default@BuildJS... after 2 ms 
+[2026-01-03T15:06:05.614] [DEBUG] debug-file - Executing task :entry:default@CacheNativeLibs
+[2026-01-03T15:06:05.615] [DEBUG] debug-file - Task 'entry:default@CacheNativeLibs' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:05.616] [DEBUG] debug-file - Incremental task entry:default@CacheNativeLibs pre-execution cost: 1 ms .
+[2026-01-03T15:06:05.616] [DEBUG] debug-file - entry : default@CacheNativeLibs cost memory 0.09415435791015625
+[2026-01-03T15:06:05.616] [INFO] debug-file - UP-TO-DATE :entry:default@CacheNativeLibs...  
+[2026-01-03T15:06:06.395] [DEBUG] debug-file - worker[14] has one work done.
+[2026-01-03T15:06:06.395] [DEBUG] debug-file - CopyResources is end, endTime: 2157078791700
+[2026-01-03T15:06:06.395] [DEBUG] debug-file - default@CompileArkTS work[7] done.
+[2026-01-03T15:06:06.395] [DEBUG] debug-file - A work dispatched to worker[14] failed because unable to get work from ready queue.
+[2026-01-03T15:06:06.534] [DEBUG] debug-file - worker[4] has one work done.
+[2026-01-03T15:06:06.535] [DEBUG] debug-file - default@CompileArkTS work[6] done.
+[2026-01-03T15:06:06.535] [DEBUG] debug-file - A work dispatched to worker[4] failed because unable to get work from ready queue.
+[2026-01-03T15:06:06.536] [INFO] debug-file - Finished :entry:default@CompileArkTS... after 934 ms 
+[2026-01-03T15:06:06.537] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgModuleJson
+[2026-01-03T15:06:06.537] [DEBUG] debug-file - File: 'F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-01-03T15:06:06.537] [DEBUG] debug-file - Task 'entry:default@GeneratePkgModuleJson' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:06.537] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgModuleJson pre-execution cost: 1 ms .
+[2026-01-03T15:06:06.537] [DEBUG] debug-file - entry : default@GeneratePkgModuleJson cost memory 0.09163665771484375
+[2026-01-03T15:06:06.538] [INFO] debug-file - UP-TO-DATE :entry:default@GeneratePkgModuleJson...  
+[2026-01-03T15:06:06.538] [DEBUG] debug-file - Executing task :entry:default@ProcessCompiledResources
+[2026-01-03T15:06:06.538] [DEBUG] debug-file - File: 'F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-01-03T15:06:06.538] [DEBUG] debug-file - Task 'entry:default@ProcessCompiledResources' cost while wrapping incremental declarations: 1 ms 
+[2026-01-03T15:06:06.538] [DEBUG] debug-file - entry : default@ProcessCompiledResources cost memory 0.06325531005859375
+[2026-01-03T15:06:06.538] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 103 ms 
+[2026-01-03T15:06:06.538] [INFO] debug-file - Finished :entry:default@ProcessCompiledResources... after 1 ms 
+[2026-01-03T15:06:06.539] [DEBUG] debug-file - Executing task :entry:default@PackageHap
+[2026-01-03T15:06:06.543] [DEBUG] debug-file - entry:default@PackageHap is not up-to-date, since the input file 'F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\ets' has been changed.
+[2026-01-03T15:06:06.543] [DEBUG] debug-file - Incremental task entry:default@PackageHap pre-execution cost: 4 ms .
+[2026-01-03T15:06:06.544] [DEBUG] debug-file - Use tool [E:\DevEco Studio\sdk\default\openharmony\toolchains\lib\app_packing_tool.jar]
+ [
+  'java',
+  '-Dfile.encoding=GBK',
+  '-jar',
+  'E:\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\lib\\app_packing_tool.jar',
+  '--mode',
+  'hap',
+  '--force',
+  'true',
+  '--lib-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\stripped_native_libs\\default',
+  '--json-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\package\\default\\module.json',
+  '--resources-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\resources',
+  '--index-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\res\\default\\resources.index',
+  '--pack-info-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\outputs\\default\\pack.info',
+  '--out-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\outputs\\default\\entry-default-unsigned.hap',
+  '--ets-path',
+  'F:\\MIPPv2\\Mall_v3\\Mall\\entry\\build\\default\\intermediates\\loader_out\\default\\ets'
+]
+[2026-01-03T15:06:06.582] [DEBUG] debug-file - java daemon socket received message:{"code":0,"message":"pack success"}
+[2026-01-03T15:06:06.585] [DEBUG] debug-file - entry : default@PackageHap cost memory -0.9761810302734375
+[2026-01-03T15:06:06.585] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 150 ms 
+[2026-01-03T15:06:06.586] [INFO] debug-file - Finished :entry:default@PackageHap... after 46 ms 
+[2026-01-03T15:06:06.587] [DEBUG] debug-file - Executing task :entry:default@PackingCheck
+[2026-01-03T15:06:06.590] [DEBUG] debug-file - entry : default@PackingCheck cost memory 0.60772705078125
+[2026-01-03T15:06:06.590] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 155 ms 
+[2026-01-03T15:06:06.590] [INFO] debug-file - Finished :entry:default@PackingCheck... after 4 ms 
+[2026-01-03T15:06:06.591] [DEBUG] debug-file - Executing task :entry:default@SignHap
+[2026-01-03T15:06:06.592] [WARN] debug-file - Will skip sign 'hos_hap'. No signingConfigs profile is configured in current project.
+             If needed, configure the signingConfigs in F:\MIPPv2\Mall_v3\Mall\build-profile.json5.
+[2026-01-03T15:06:06.592] [DEBUG] debug-file - entry:default@SignHap is not up-to-date, since the input file 'F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\entry-default-unsigned.hap' has been changed.
+[2026-01-03T15:06:06.592] [DEBUG] debug-file - Incremental task entry:default@SignHap pre-execution cost: 1 ms .
+[2026-01-03T15:06:06.592] [DEBUG] debug-file - entry : default@SignHap cost memory 0.0965576171875
+[2026-01-03T15:06:06.592] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 157 ms 
+[2026-01-03T15:06:06.593] [INFO] debug-file - Finished :entry:default@SignHap... after 2 ms 
+[2026-01-03T15:06:06.594] [DEBUG] debug-file - Executing task :entry:default@CollectDebugSymbol
+[2026-01-03T15:06:06.594] [DEBUG] debug-file - entry : default@CollectDebugSymbol cost memory 0.089447021484375
+[2026-01-03T15:06:06.594] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 159 ms 
+[2026-01-03T15:06:06.594] [INFO] debug-file - Finished :entry:default@CollectDebugSymbol... after 1 ms 
+[2026-01-03T15:06:06.594] [DEBUG] debug-file - Executing task :entry:assembleHap
+[2026-01-03T15:06:06.595] [DEBUG] debug-file - entry : assembleHap cost memory 0.01433563232421875
+[2026-01-03T15:06:06.595] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 160 ms 
+[2026-01-03T15:06:06.595] [INFO] debug-file - Finished :entry:assembleHap... after 1 ms 
+[2026-01-03T15:06:06.605] [INFO] debug-file - BUILD SUCCESSFUL in 1 s 170 ms 
+[2026-01-03T15:06:06.605] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@PreBuild is up-to-date.
+[2026-01-03T15:06:06.605] [DEBUG] debug-file - Update task entry:default@CreateModuleInfo output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\generated\profile\default\ModuleInfo.ts cache.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Incremental task entry:default@CreateModuleInfo post-execution cost:1 ms .
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateMetadata is up-to-date.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MergeProfile is up-to-date.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CreateBuildProfile is up-to-date.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Update task entry:default@GeneratePkgContextInfo output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader\default\pkgContextInfo.json cache.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgContextInfo post-execution cost:1 ms .
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Update task entry:default@ProcessIntegratedHsp output file:F:\MIPPv2\Mall_v3\Mall\build\cache\default\integrated_hsp\integratedHspCache.json cache.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp post-execution cost:1 ms .
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MakePackInfo is up-to-date.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:E:\DevEco Studio\sdk\default\openharmony\toolchains\syscap_tool.exe cache by regenerate.
+[2026-01-03T15:06:06.606] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:E:\DevEco Studio\sdk\default\openharmony\ets\api\device-define cache by regenerate.
+[2026-01-03T15:06:06.607] [DEBUG] debug-file - Update task entry:default@SyscapTransform output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\syscap\default\rpcid.sc cache.
+[2026-01-03T15:06:06.607] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform post-execution cost:1 ms .
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessProfile is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessRouterMap is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessShareConfig is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - Update task entry:default@ProcessStartupConfig output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\startup\default\startup_config.json cache.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig post-execution cost:1 ms .
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessResource is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateLoaderJson is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessLibs is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CompileResource is up-to-date.
+[2026-01-03T15:06:06.608] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@DoNativeStrip is up-to-date.
+[2026-01-03T15:06:06.609] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-01-03T15:06:06.609] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-01-03T15:06:06.609] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-01-03T15:06:06.609] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-01-03T15:06:06.609] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets cache by regenerate.
+[2026-01-03T15:06:06.611] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\generated\profile\default\BuildProfile.ets cache by regenerate.
+[2026-01-03T15:06:06.611] [DEBUG] debug-file - Update task entry:default@CompileArkTS output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\ets cache.
+[2026-01-03T15:06:06.612] [DEBUG] debug-file - Incremental task entry:default@CompileArkTS post-execution cost:4 ms .
+[2026-01-03T15:06:06.613] [DEBUG] debug-file - Update task entry:default@BuildJS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-01-03T15:06:06.613] [DEBUG] debug-file - Update task entry:default@BuildJS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-01-03T15:06:06.613] [DEBUG] debug-file - Update task entry:default@BuildJS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-01-03T15:06:06.613] [DEBUG] debug-file - Update task entry:default@BuildJS input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-01-03T15:06:06.613] [DEBUG] debug-file - Update task entry:default@BuildJS output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\js cache.
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - Incremental task entry:default@BuildJS post-execution cost:2 ms .
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CacheNativeLibs is up-to-date.
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GeneratePkgModuleJson is up-to-date.
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - Incremental task entry:default@ProcessCompiledResources post-execution cost:1 ms .
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\stripped_native_libs\default cache by regenerate.
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\module.json cache by regenerate.
+[2026-01-03T15:06:06.614] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\resources cache by regenerate.
+[2026-01-03T15:06:06.616] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\res\default\resources.index cache by regenerate.
+[2026-01-03T15:06:06.616] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\pack.info cache by regenerate.
+[2026-01-03T15:06:06.616] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\ets cache from map.
+[2026-01-03T15:06:06.616] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\ets\sourceMaps.map cache by regenerate.
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Update task entry:default@PackageHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\generated\profile\default\BuildProfile.ets cache by regenerate.
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Update task entry:default@PackageHap output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\entry-default-unsigned.hap cache.
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Update task entry:default@PackageHap output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\source_map\default\sourceMaps.map cache.
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Update task entry:default@PackageHap output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\mapping\sourceMaps.map cache.
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Incremental task entry:default@PackageHap post-execution cost:4 ms .
+[2026-01-03T15:06:06.617] [DEBUG] debug-file - Update task entry:default@SignHap input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\entry-default-unsigned.hap cache from map.
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Update task entry:default@SignHap output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\entry-default-signed.hap cache.
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Incremental task entry:default@SignHap post-execution cost:1 ms .
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\loader_out\default\ets\sourceMaps.map cache by regenerate.
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol input file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\intermediates\libs\default cache by regenerate.
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol output file:F:\MIPPv2\Mall_v3\Mall\entry\build\default\outputs\default\symbol cache.
+[2026-01-03T15:06:06.618] [DEBUG] debug-file - Incremental task entry:default@CollectDebugSymbol post-execution cost:1 ms .
+[2026-01-03T15:06:06.638] [DEBUG] debug-file - Cleanup worker 14.
+[2026-01-03T15:06:06.638] [DEBUG] debug-file - Worker 14 has been cleaned up.
+[2026-01-03T15:06:06.638] [DEBUG] debug-file - Current idle worker size: 1.
+[2026-01-03T15:06:06.638] [DEBUG] debug-file - Current resident worker size: 2.
+[2026-01-03T15:06:06.638] [DEBUG] debug-file - hvigor build process will be closed.
+[2026-01-03T15:06:06.639] [DEBUG] debug-file - java daemon socket close code:1000 reason:close by user
+[2026-01-03T15:06:06.645] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-01-03T15:06:06.646] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-01-03T15:06:06.644] [DEBUG] debug-file - worker[14] exits with exit code 1.
+[2026-01-03T15:06:06.645] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-01-03T15:06:06.645] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.

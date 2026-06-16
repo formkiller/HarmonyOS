@@ -1,0 +1,553 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ2‹if (!("finalizeConstruction" in ViewPU.prototype)) {
+    Reflect.set(ViewPU.prototype, "finalizeConstruction", () => { });
+}
+import { MAX_DATA_LENGTH, NORMAL_FONT_SIZE } from '../common/CommonConstants';
+export default class WaterfallGoods extends ViewPU {
+    constructor(parent, params, __localStorage, elmtId = -1, paramsLambda = undefined, extraInfo) {
+        super(parent, __localStorage, elmtId, extraInfo);
+        if (typeof paramsLambda === "function") {
+            this.paramsGenerator_ = paramsLambda;
+        }
+        this.__goodsListData = this.initializeConsume("goodsListData", "goodsListData");
+        this.__pageStack = this.initializeConsume('pageStack', "pageStack");
+        this.__isNoMoreData = new ObservedPropertySimplePU(false, this, "isNoMoreData");
+        this.listener = {
+            onDataReloaded: () => { this.checkMoreData(); },
+            onDataAdd: (index) => { this.checkMoreData(); },
+            onDataChange: (index) => { this.checkMoreData(); },
+            onDataDelete: (index) => { this.checkMoreData(); },
+            onDataMove: (from, to) => { this.checkMoreData(); },
+            // Implement standard interface methods required by the compiler
+            onDataAdded: (index) => { this.checkMoreData(); },
+            onDataDeleted: (index) => { this.checkMoreData(); },
+            onDataChanged: (index) => { this.checkMoreData(); },
+            onDataMoved: (from, to) => { this.checkMoreData(); },
+            onDatasetChange: (dataOperations) => { this.checkMoreData(); }
+        };
+        this.scroller = new Scroller();
+        this.setInitiallyProvidedValue(params);
+        this.finalizeConstruction();
+    }
+    setInitiallyProvidedValue(params) {
+        if (params.isNoMoreData !== undefined) {
+            this.isNoMoreData = params.isNoMoreData;
+        }
+        if (params.listener !== undefined) {
+            this.listener = params.listener;
+        }
+        if (params.scroller !== undefined) {
+            this.scroller = params.scroller;
+        }
+    }
+    updateStateVars(params) {
+    }
+    purgeVariableDependenciesOnElmtId(rmElmtId) {
+        this.__goodsListData.purgeDependencyOnElmtId(rmElmtId);
+        this.__pageStack.purgeDependencyOnElmtId(rmElmtId);
+        this.__isNoMoreData.purgeDependencyOnElmtId(rmElmtId);
+    }
+    aboutToBeDeleted() {
+        this.__goodsListData.aboutToBeDeleted();
+        this.__pageStack.aboutToBeDeleted();
+        this.__isNoMoreData.aboutToBeDeleted();
+        SubscriberManager.Get().delete(this.id__());
+        this.aboutToBeDeletedInternal();
+    }
+    get goodsListData() {
+        return this.__goodsListData.get();
+    }
+    set goodsListData(newValue) {
+        this.__goodsListData.set(newValue);
+    }
+    get pageStack() {
+        return this.__pageStack.get();
+    }
+    set pageStack(newValue) {
+        this.__pageStack.set(newValue);
+    }
+    get isNoMoreData() {
+        return this.__isNoMoreData.get();
+    }
+    set isNoMoreData(newValue) {
+        this.__isNoMoreData.set(newValue);
+    }
+    footer(parent = null) {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Row.create();
+            Row.width('100%');
+            Row.justifyContent(FlexAlign.Center);
+        }, Row);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            If.create();
+            if (this.isNoMoreData) {
+                this.ifElseBranchUpdateFunction(0, () => {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create({ "id": 16777235, "type": 10003, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" });
+                        Text.fontSize(NORMAL_FONT_SIZE);
+                        Text.fontColor('#999999');
+                        Text.margin({ top: 10, bottom: 20 });
+                    }, Text);
+                    Text.pop();
+                });
+            }
+            else {
+                this.ifElseBranchUpdateFunction(1, () => {
+                });
+            }
+        }, If);
+        If.pop();
+        Row.pop();
+    }
+    checkMoreData() {
+        this.isNoMoreData = this.goodsListData.totalCount() >= MAX_DATA_LENGTH;
+    }
+    aboutToAppear() {
+        this.goodsListData.registerDataChangeListener(this.listener);
+        this.checkMoreData();
+    }
+    aboutToDisappear() {
+        this.goodsListData.unregisterDataChangeListener(this.listener);
+    }
+    // æ ¼å¼åŒ–é”€é‡æ˜¾ç¤º
+    formatSales(count) {
+        if (count >= 10000) {
+            return (count / 10000).toFixed(1) + 'ä¸‡äººä»˜æ¬¾';
+        }
+        else if (count >= 1000) {
+            return Math.floor(count / 1000) + '000+äººä»˜æ¬¾';
+        }
+        return count + 'äººä»˜æ¬¾';
+    }
+    ProductCard(item, index, parent = null) {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Column.create();
+            Column.width('100%');
+            Column.backgroundColor(Color.White);
+            Column.borderRadius(12);
+            Column.shadow({ radius: 5, color: 'rgba(0,0,0,0.06)', offsetY: 2 });
+            Column.clip(false);
+            Column.onClick(() => {
+                this.pageStack.pushPath({ name: 'detail', param: item });
+            });
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.create(item?.goodsImg);
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.width('100%');
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.aspectRatio(item?.aspectRatio || 1);
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.objectFit(ImageFit.Cover);
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.borderRadius({ topLeft: 12, topRight: 12 });
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.draggable(false);
+            // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+            Image.backgroundColor('#F5F5F5');
+        }, Image);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.create();
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.width('100%');
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.padding(10);
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.backgroundColor(Color.White);
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.borderRadius({ bottomLeft: 12, bottomRight: 12 });
+            // å•†å“ä¿¡æ¯åŒºåŸŸ
+            Column.alignItems(HorizontalAlign.Start);
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.create(item?.title);
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.fontSize(14);
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.fontColor('#333333');
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.fontWeight(FontWeight.Medium);
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.maxLines(2);
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.textOverflow({ overflow: TextOverflow.Ellipsis });
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.lineHeight(20);
+            // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+            Text.margin({ bottom: 8 });
+        }, Text);
+        // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+        Text.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+            Row.create();
+            // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+            Row.width('100%');
+            // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+            Row.alignItems(VerticalAlign.Bottom);
+            // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+            Row.margin({ bottom: 4 });
+        }, Row);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // ä»·æ ¼
+            Row.create();
+            // ä»·æ ¼
+            Row.alignItems(VerticalAlign.Bottom);
+        }, Row);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create('Â¥');
+            Text.fontSize(12);
+            Text.fontColor('#FF4500');
+            Text.fontWeight(FontWeight.Bold);
+            Text.baselineOffset(-2);
+        }, Text);
+        Text.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create(item?.priceVal?.toString() || '0');
+            Text.fontSize(18);
+            Text.fontColor('#FF4500');
+            Text.fontWeight(FontWeight.Bold);
+        }, Text);
+        Text.pop();
+        // ä»·æ ¼
+        Row.pop();
+        // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+        Row.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // åº•éƒ¨è¾…åŠ©ä¿¡æ¯ï¼šé”€é‡
+            Text.create(this.formatSales(item?.reviewCount || 0));
+            // åº•éƒ¨è¾…åŠ©ä¿¡æ¯ï¼šé”€é‡
+            Text.fontSize(11);
+            // åº•éƒ¨è¾…åŠ©ä¿¡æ¯ï¼šé”€é‡
+            Text.fontColor('#999999');
+        }, Text);
+        // åº•éƒ¨è¾…åŠ©ä¿¡æ¯ï¼šé”€é‡
+        Text.pop();
+        // å•†å“ä¿¡æ¯åŒºåŸŸ
+        Column.pop();
+        Column.pop();
+    }
+    initialRender() {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Stack.create({ alignContent: Alignment.BottomEnd });
+            Stack.width('100%');
+            Stack.backgroundColor('#F5F5F5');
+            Stack.layoutWeight(1);
+        }, Stack);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            WaterFlow.create({ scroller: this.scroller, footer: this.footer.bind(this) });
+            WaterFlow.columnsTemplate('1fr 1fr');
+            WaterFlow.columnsGap(10);
+            WaterFlow.rowsGap(10);
+            WaterFlow.padding({ left: 10, right: 10, bottom: 20 });
+            WaterFlow.width('100%');
+            WaterFlow.height('100%');
+            WaterFlow.backgroundColor('#F5F5F5');
+            WaterFlow.cachedCount(2);
+            WaterFlow.scrollBar(BarState.Off);
+            WaterFlow.edgeEffect(EdgeEffect.Spring);
+            WaterFlow.onReachEnd(() => {
+                this.goodsListData.pushData();
+            });
+        }, WaterFlow);
+        {
+            const __lazyForEachItemGenFunction = (_item, index) => {
+                const item = _item;
+                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                    FlowItem.create();
+                    FlowItem.width('100%');
+                }, FlowItem);
+                this.ProductCard.bind(this)(item, index);
+                FlowItem.pop();
+            };
+            const __lazyForEachItemIdFunc = (item) => item.id;
+            LazyForEach.create("1", this, this.goodsListData, __lazyForEachItemGenFunction, __lazyForEachItemIdFunc);
+            LazyForEach.pop();
+        }
+        WaterFlow.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.createWithChild({ type: ButtonType.Circle, stateEffect: true });
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.width(40);
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.height(40);
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.backgroundColor('rgba(255,255,255,0.9)');
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.shadow({ radius: 4, color: 'rgba(0,0,0,0.15)', offsetY: 2 });
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.margin({ right: 16, bottom: 30 });
+            // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+            Button.onClick(() => {
+                this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: { duration: 300 } });
+            });
+        }, Button);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Column.create();
+            Column.justifyContent(FlexAlign.Center);
+            Column.alignItems(HorizontalAlign.Center);
+            Column.width('100%');
+            Column.height('100%');
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create('TOP');
+            Text.fontSize(10);
+            Text.fontColor('#666666');
+            Text.fontWeight(FontWeight.Bold);
+        }, Text);
+        Text.pop();
+        Column.pop();
+        // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+        Button.pop();
+        Stack.pop();
+    }
+    rerender() {
+        this.updateDirtyElements();
+    }
+}
+//# sourceMappingURL=WaterfallGoodsComponent.js.mapÂ‘ÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsÙJF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\WaterfallGoodsComponent.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo¯hostModulesInfo°belongModulePath§checker¬shouldEmitJs¥entryÃÂ¼F:\MIPPv2\Mall_v3\Mall\entry¶F:\MIPPv2\Mall_v3\Mall¥entry¥1.0.0Ô  ‘ÔrC’²hostDependencyName®hostModuleName¹./WaterfallGoodsComponent¥entry¼F:\MIPPv2\Mall_v3\Mall\entryÔrDÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFile³createIntrinsicTypeÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  ÃÃÚÙ/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License,Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { GoodsListItemType } from '../viewmodel/InitialData';
+import { ListDataSource } from '../viewmodel/ListDataSource';
+import { MAX_DATA_LENGTH, NORMAL_FONT_SIZE } from '../common/CommonConstants';
+
+/**
+ * ç€‘å¸ƒæµå•†å“åˆ—è¡¨ç»„ä»¶ - æ·˜å®é£Žæ ¼
+ * ç®€æ´çš„å¡ç‰‡è®¾è®¡ï¼šå›¾ç‰‡ + æ ‡é¢˜ + ä»·æ ¼ + é”€é‡
+ */
+@Component
+export default struct WaterfallGoods {
+  @Consume goodsListData: ListDataSource;
+  @Consume('pageStack') pageStack: NavPathStack;
+
+  @State isNoMoreData: boolean = false;
+
+  @Builder
+  footer() {
+    Row() {
+      if (this.isNoMoreData) {
+        Text($r('app.string.to_bottom'))
+          .fontSize(NORMAL_FONT_SIZE)
+          .fontColor('#999999')
+          .margin({ top: 10, bottom: 20 })
+      } else {
+         // Loading text or spinner could go here
+      }
+    }
+    .width('100%')
+    .justifyContent(FlexAlign.Center)
+  }
+
+  private listener: DataChangeListener = {
+    onDataReloaded: () => { this.checkMoreData() },
+    onDataAdd: (index: number) => { this.checkMoreData() },
+    onDataChange: (index: number) => { this.checkMoreData() },
+    onDataDelete: (index: number) => { this.checkMoreData() },
+    onDataMove: (from: number, to: number) => { this.checkMoreData() },
+    // Implement standard interface methods required by the compiler
+    onDataAdded: (index: number) => { this.checkMoreData() },
+    onDataDeleted: (index: number) => { this.checkMoreData() },
+    onDataChanged: (index: number) => { this.checkMoreData() },
+    onDataMoved: (from: number, to: number) => { this.checkMoreData() },
+    onDatasetChange: (dataOperations: DataOperation[]) => { this.checkMoreData() }
+  }
+
+  checkMoreData() {
+    this.isNoMoreData = this.goodsListData.totalCount() >= MAX_DATA_LENGTH;
+  }
+
+  aboutToAppear() {
+    this.goodsListData.registerDataChangeListener(this.listener);
+    this.checkMoreData();
+  }
+
+  aboutToDisappear() {
+    this.goodsListData.unregisterDataChangeListener(this.listener);
+  }
+
+  // æ ¼å¼åŒ–é”€é‡æ˜¾ç¤º
+  private formatSales(count: number): string {
+    if (count >= 10000) {
+      return (count / 10000).toFixed(1) + 'ä¸‡äººä»˜æ¬¾';
+    } else if (count >= 1000) {
+      return Math.floor(count / 1000) + '000+äººä»˜æ¬¾';
+    }
+    return count + 'äººä»˜æ¬¾';
+  }
+
+  // Scroller æŽ§åˆ¶å™¨
+  private scroller: Scroller = new Scroller();
+
+  @Builder
+  ProductCard(item: GoodsListItemType, index: number) {
+    Column() {
+      // å•†å“å›¾ç‰‡ - å®½åº¦100%ï¼Œé«˜åº¦ç”±æ¯”ä¾‹å†³å®š
+      Image(item?.goodsImg)
+        .width('100%')
+        .aspectRatio(item?.aspectRatio || 1)
+        .objectFit(ImageFit.Cover) // ä½¿ç”¨ Cover å¡«å……ï¼Œé¿å…ç•™ç™½
+        .borderRadius({ topLeft: 12, topRight: 12 }) // ä»…é¡¶éƒ¨åœ†è§’
+        .draggable(false)
+        .backgroundColor('#F5F5F5') // å›¾ç‰‡å ä½èƒŒæ™¯
+
+      // å•†å“ä¿¡æ¯åŒºåŸŸ
+      Column() {
+        // å•†å“æ ‡é¢˜ - æœ€å¤šä¸¤è¡Œï¼Œæ·±ç°
+        Text(item?.title)
+          .fontSize(14)
+          .fontColor('#333333')
+          .fontWeight(FontWeight.Medium)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .lineHeight(20)
+          .margin({ bottom: 8 })
+
+        // ä»·æ ¼ä¸Žæ ‡ç­¾åŒºåŸŸ
+        Row() {
+          // ä»·æ ¼
+          Row() {
+            Text('Â¥')
+              .fontSize(12)
+              .fontColor('#FF4500') // æ·˜å®çº¢
+              .fontWeight(FontWeight.Bold)
+              .baselineOffset(-2)
+            Text(item?.priceVal?.toString() || '0')
+              .fontSize(18)
+              .fontColor('#FF4500')
+              .fontWeight(FontWeight.Bold)
+          }.alignItems(VerticalAlign.Bottom)
+
+          // å¯ä»¥æ·»åŠ æ ‡ç­¾ï¼Œä¾‹å¦‚ "åŒ…é‚®"
+          // Text('åŒ…é‚®').fontSize(10).fontColor('#FF4500').borderColor('#FF4500').borderWidth(1).borderRadius(2).padding(2).margin({left: 5})
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Bottom)
+        .margin({ bottom: 4 })
+
+        // åº•éƒ¨è¾…åŠ©ä¿¡æ¯ï¼šé”€é‡
+        Text(this.formatSales(item?.reviewCount || 0))
+          .fontSize(11)
+          .fontColor('#999999')
+      }
+      .width('100%')
+      .padding(10) // å†…å®¹åŒºå†…è¾¹è·
+      .backgroundColor(Color.White)
+      .borderRadius({ bottomLeft: 12, bottomRight: 12 }) // åº•éƒ¨åœ†è§’
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .backgroundColor(Color.White)
+    .borderRadius(12) // æ•´ä½“åœ†è§’
+    .shadow({ radius: 5, color: 'rgba(0,0,0,0.06)', offsetY: 2 }) // æŸ”å’Œé˜´å½±
+    .clip(false) // å…è®¸é˜´å½±æº¢å‡º
+    .onClick(() => {
+      this.pageStack.pushPath({ name: 'detail', param: item });
+    })
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      WaterFlow({ scroller: this.scroller, footer: this.footer }) {
+        LazyForEach(this.goodsListData, (item: GoodsListItemType, index: number) => {
+          FlowItem() {
+            this.ProductCard(item, index)
+          }
+          .width('100%') // å¼ºåˆ¶ FlowItem å¡«æ»¡åˆ—å®½
+        }, (item: GoodsListItemType) => item.id)
+      }
+
+      .columnsTemplate('1fr 1fr') // å›ºå®šä¸¤åˆ—
+      .columnsGap(10) // åˆ—é—´è·
+      .rowsGap(10)    // è¡Œé—´è·
+      .padding({ left: 10, right: 10, bottom: 20 }) // æ•´ä½“å†…è¾¹è·
+      .width('100%')
+      .height('100%')
+
+      .backgroundColor('#F5F5F5') // é¡µé¢èƒŒæ™¯ç°
+      .cachedCount(2) // æ€§èƒ½ä¼˜åŒ–ï¼šç¼“å­˜2é¡¹
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+      .onReachEnd(() => {
+        this.goodsListData.pushData();
+      })
+
+      // å›žåˆ°é¡¶éƒ¨æŒ‰é’®
+      Button({ type: ButtonType.Circle, stateEffect: true }) {
+        Column() {
+          Text('TOP')
+            .fontSize(10)
+            .fontColor('#666666')
+            .fontWeight(FontWeight.Bold)
+        }
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .width('100%')
+        .height('100%')
+      }
+      .width(40)
+      .height(40)
+      .backgroundColor('rgba(255,255,255,0.9)')
+      .shadow({ radius: 4, color: 'rgba(0,0,0,0.15)', offsetY: 2 })
+      .margin({ right: 16, bottom: 30 }) // è°ƒæ•´ä½ç½®
+      .onClick(() => {
+        this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: { duration: 300 } });
+      })
+    }
+    .width('100%')
+    .backgroundColor('#F5F5F5')
+    .layoutWeight(1) // è‡ªåŠ¨å¡«å……å‰©ä½™é«˜åº¦
+  }
+}
+
+
+
+ÀÔrE‘¹../common/CommonConstantsÔrF—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÂÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsAÃªoh-resolveÂ“ÔrG–§version¤fileªsourceRoot§sources¥names¨mappingsºWaterfallGoodsComponent.js ‘»WaterfallGoodsComponent.etsÜ2š”   ” ”	 	” ” ”* *”, ,”2 2”ÌM ÌM”ÌN ÌN–”   ” ” ” ” ”# $‘”  ’”2 ”= ’”; !”Ì@ &‘” .)” /” /” /” /”! /”$ /”( / ”) /!”6 /.”8 /0”9 /0”: /1”; /2Ÿ” 0” 0” 0” 0” 0” 0”! 0!”$ 0$”( 0(”) 0)”6 06”8 08”9 08”: 09”; 0:Ÿ” 1” 1” 1” 1”  1 ”" 1"”$ 1$”' 1'”+ 1+”, 1,”9 19”; 1;”< 1;”= 1<”> 1=Ÿ” 2” 2” 2” 2”  2 ”" 2"”$ 2$”' 2'”+ 2+”, 2,”9 29”; 2;”< 2;”= 2<”> 2=Ü ” 3” 3” 3” 3” 3” 3”! 3)”# 3+”% 3-”( 30”, 34”- 35”: 3ÌB”< 3ÌD”= 3ÌD”> 3ÌE”? 3ÌF’” 4”ÌL 4ÌDŸ” 5” 5” 5” 5” 5”! 5!”# 5#”& 5&”* 5*”+ 5+”8 58”: 5:”; 5:”< 5;”= 5<Ÿ” 6” 6” 6” 6”! 6!”# 6#”% 6%”( 6(”, 6,”- 6-”: 6:”< 6<”= 6<”> 6=”? 6>Ÿ” 7” 7” 7” 7”! 7!”# 7#”% 7%”( 7(”, 7,”- 7-”: 7:”< 7<”= 7<”> 7=”? 7>Ü ” 8” 8” 8” 8” 8”  8 ”" 8*”$ 8,”& 8.”) 81”- 85”. 86”; 8ÌC”= 8ÌE”> 8ÌE”? 8ÌF”Ì@ 8ÌGŸ” 9” 9” 9” 9”, 95”. 97”0 99”3 9<”7 9Ì@”8 9ÌA”ÌE 9ÌN”ÌG 9ÌP”ÌH 9ÌP”ÌI 9ÌQ”ÌJ 9ÌR‘”	 :”” ÌT” ÌT#”$ ÌT+”& ÌT-‘” ÌN’” ” ’” ” ’” ” !’” ” !’” 	” ’” 	” ’” ”
+ ’”  ”  –”  ”  ” *” *
+” *” *˜”  ”  ” +” +” +”( +”) +”/ +$–” !” !
+” !” !”! !”# !’” "” "–” "” "” #”% #”& #”6 #$–” "” "” $”& $”' $”0 $ž” "” "” %”# %”$ %”& %”) %”+ %”- %”/ %”5 %#”7 %%”9 %'”; %)’” "” "‘” &‘” &‘” (’”  ”  ‘” ,’” <” <ž” =” =” =	” =” =”  =”! =”. =*”/ =+”9 =5”; =7”? =;”ÌN =ÌJ”ÌO =ÌK’” >” >’” Ì@” Ì@œ” ÌA” ÌA” ÌA	” ÌA” ÌA”5 ÌA1”6 ÌA2”: ÌA6”; ÌA7”ÌC ÌA?”ÌD ÌAÌ@”ÌE ÌAÌA–” ÌB” ÌB” ÌB	” ÌB” ÌB” ÌB’” ÌC” ÌC’” ÌE” ÌEœ” ÌF” ÌF” ÌF	” ÌF” ÌF”7 ÌF3”8 ÌF4”< ÌF8”= ÌF9”ÌE ÌFÌA”ÌF ÌFÌB”ÌG ÌFÌC’” ÌG” ÌG’” ÌI” ÌI”” ÌJ
+” ÌJ” ÌJ” ÌJ#–” ÌK” ÌK” ÌK” ÌK” ÌK” ÌKŸ” ÌL” ÌL” ÌL” ÌL” ÌL”! ÌL”" ÌL”# ÌL”* ÌL$”+ ÌL%”, ÌL&”- ÌL'”0 ÌL*”6 ÌL0”7 ÌL1‘”	 ÌM–” ÌM” ÌM” ÌM” ÌM” ÌM”  ÌM” ÌN” ÌN” ÌN” ÌN” ÌN” ÌN”# ÌN”& ÌN ”* ÌN$”+ ÌN%”. ÌN(”7 ÌN1”8 ÌN2‘”	 ÌO–” ÌP” ÌP” ÌP” ÌP” ÌP” ÌP’” ÌQ” ÌQ–” ÌW” ÌW” ÌW” ÌW%” ÌW'” ÌW4’” ÌX” ÌX
+–” ÌX” ÌX
+” Ì” Ì
+” Ì” Ì˜” ÌX” ÌX
+” Ì”" Ì”# Ì”( Ì”) Ì”. Ì –” ÌX” ÌX
+” Ì‘” Ì‘”  Ì‘”" Ì‘Ü ” ÌX” ÌX
+” Ì’” Ì’” Ì’” Ì’”" Ì’”$ Ì’”% Ì’”' Ì’”, Ì’”. Ì’ ”Ì@ Ì’2”ÌB Ì’4”ÌI Ì’;”ÌK Ì’=”ÌL Ì’>”ÌN Ì’Ì@–” ÌX” ÌX
+” Ì“” Ì“	” Ì“
+” Ì“—” ÌX” ÌX
+” Ì”” Ì”” Ì”” Ì””  Ì”Ü ” Ì•” Ì•
+” Ì•” Ì•” Ì•”' Ì•”( Ì•”* Ì• ”. Ì•$”0 Ì•&”8 Ì•.”: Ì•0”? Ì•5”ÌA Ì•7”ÌE Ì•;”ÌG Ì•=”ÌH Ì•>”ÌI Ì•?’” Ì–” Ì–’” ÌY”$ ÌY–” ÌZ” ÌZ” ÌZ” ÌZ” ÌZ”' ÌZ’” ÌY”$ ÌY–” ÌZ” ÌZ” Ì[	” Ì[” Ì[” Ì[’” ÌY”$ ÌYš” ÌZ” ÌZ” Ì\	” Ì\” Ì\”" Ì\”$ Ì\”/ Ì\&”3 Ì\*”4 Ì\+’” ÌY”$ ÌY˜” ÌZ” ÌZ” Ì]	” Ì]” Ì]”$ Ì]”% Ì]”* Ì]!’” ÌY”$ ÌYž” ÌZ” ÌZ” Ì^	” Ì^” Ì^”! Ì^”( Ì^”* Ì^!”, Ì^#”. Ì^%”6 Ì^-”8 Ì^/”: Ì^1”< Ì^3’” ÌY”$ ÌY–” ÌZ” ÌZ” Ì_	” Ì_” Ì_”! Ì_’” ÌY”$ ÌY–” ÌZ” ÌZ” Ì`	”! Ì`”" Ì`”+ Ì`"’” Ìb” Ìb’” Ìc” Ìc’” Ìb” Ìb–” Ìc” Ìc” Ì‰” Ì‰” Ì‰” Ì‰’” Ìb” Ìb–” Ìc” Ìc” ÌŠ” ÌŠ” ÌŠ” ÌŠ’” Ìb” Ìb˜” Ìc” Ìc” Ì‹”" Ì‹”# Ì‹”( Ì‹”) Ì‹”. Ì‹"’” Ìb” Ìbž” Ìc” Ìc” ÌŒ” ÌŒ”  ÌŒ”" ÌŒ”, ÌŒ ”. ÌŒ"”0 ÌŒ$”2 ÌŒ&”= ÌŒ1”? ÌŒ3”ÌA ÌŒ5”ÌC ÌŒ7’” Ìb” Ìb˜” Ìc” Ìc” Ì” Ì” Ì”- Ì!”. Ì"”3 Ì'’” Ìd” Ìd–” Ìe” Ìe” Ìe” Ìe” Ìe”# Ìe’” Ìd” Ìd–” Ìe” Ìe” Ìf” Ìf” Ìf” Ìf’” Ìd” Ìd–” Ìe” Ìe” Ìg” Ìg” Ìg”$ Ìg’” Ìd” Ìd˜” Ìe” Ìe” Ìh” Ìh” Ìh”& Ìh ”' Ìh!”- Ìh'’” Ìd” Ìd–” Ìe” Ìe” Ìi” Ìi” Ìi” Ìi’” Ìd” Ìdœ” Ìe” Ìe” Ìj” Ìj” Ìj”  Ìj”( Ìj"”* Ìj$”6 Ìj0”7 Ìj1”? Ìj9”ÌA Ìj;’” Ìd” Ìd–” Ìe” Ìe” Ìk” Ìk” Ìk” Ìk’” Ìd” Ìdš” Ìe” Ìe” Ìl” Ìl” Ìl” Ìl”  Ìl”" Ìl”# Ìl”% Ìl’” Ìd” Ìd’” Ìe” Ìe’” Ìn” Ìn’” Ìo” Ìo’” Ìn” Ìn–” Ìo” Ìo” Ì€	” Ì€” Ì€” Ì€’” Ìn” Ìn˜” Ìo” Ìo” Ì	” Ì” Ì”( Ì!”) Ì"”/ Ì(’” Ìn” Ìnš” Ìo” Ìo” Ì‚	” Ì‚” Ì‚” Ì‚” Ì‚”! Ì‚”" Ì‚”$ Ì‚’” Ìp
+” Ìp’” Ìq
+” Ìq’” Ìp
+” Ìp˜” Ìq
+” Ìq” Ì{” Ì{” Ì{”( Ì{$”) Ì{%”/ Ì{+”” Ìr” Ìr” Ìr” Ìr–” Ìr” Ìr” Ìs” Ìs” Ìs” Ìs–” Ìr” Ìr” Ìt” Ìt” Ìt”$ Ìt"˜” Ìr” Ìr” Ìu” Ìu” Ìu”& Ìu$”' Ìu%”+ Ìu)—” Ìr” Ìr” Ìv” Ìv”  Ìv”! Ìv”" Ìv ’” Ìr” Ìr›” Ìw” Ìw” Ìw” Ìw” Ìw”& Ìw”( Ìw!”0 Ìw)”2 Ìw+”6 Ìw/”9 Ìw2–” Ìw” Ìw” Ìx” Ìx” Ìx” Ìx–” Ìw” Ìw” Ìy” Ìy” Ìy”$ Ìy"˜” Ìw” Ìw” Ìz” Ìz” Ìz”& Ìz$”' Ìz%”+ Ìz)’” Ìw” Ìw’” Ìp
+” Ìp’” Ìq
+” Ìq’” Ìn” Ìn’” Ìo” Ìo’” Ì„” Ì„” Ì…” Ì…” Ì…” Ì…” Ì…”( Ì…”) Ì…”- Ì…"”/ Ì…$”: Ì…/”> Ì…3”? Ì…4”Ì@ Ì…5’” Ì„” Ì„–” Ì…” Ì…” Ì†” Ì†” Ì†” Ì†’” Ì„” Ì„–” Ì…” Ì…” Ì‡” Ì‡” Ì‡”$ Ì‡’” Ì„” Ì„’” Ì…” Ì…’” Ìb” Ìb’” Ìc” Ìc’” ÌX” ÌX
+‘” Ì—‘” Ì™š” Ìš” Ìš	” Ìš
+” Ìš”' Ìš”) Ìš”2 Ìš#”3 Ìš$”< Ìš-”> Ìš/–” Ìš” Ìš	” ÌÉ” ÌÉ
+” ÌÉ” ÌÉ–” Ìš” Ìš	” ÌÊ”! ÌÊ”" ÌÊ”+ ÌÊ–” Ìš” Ìš	” ÌË” ÌË” ÌË”  ÌËÜ ” Ì›” Ì›” Ì›” Ì›”' Ì›”) Ì›”- Ì› ”. Ì›!”6 Ì›)”8 Ì›+”> Ì›1”Ì@ Ì›3”ÌD Ì›7”ÌE Ì›8”ÌK Ì›>”ÌV Ì›>”ÌX Ì›Ì@–” Ì›” Ì›” Ì¤”% Ì¤”& Ì¤”/ Ì¤ –” Ì›” Ì›” Ì¥”  Ì¥”! Ì¥”# Ì¥–” Ì›” Ì›” Ì¦” Ì¦” Ì¦”  Ì¦Ü ” Ì›” Ì›” Ì§” Ì§” Ì§”  Ì§”$ Ì§”& Ì§”( Ì§”* Ì§”/ Ì§ ”1 Ì§"”3 Ì§$”5 Ì§&”; Ì§,”= Ì§.”? Ì§0”ÌA Ì§2–” Ì›” Ì›” Ì¨” Ì¨” Ì¨”" Ì¨–” Ì›” Ì›” Ì©” Ì©” Ì©”# Ì©–” Ì›” Ì›” Ì«”% Ì«”& Ì«”/ Ì« –” Ì›” Ì›” Ì¬”! Ì¬”" Ì¬”# Ì¬˜” Ì›” Ì›” Ì­” Ì­”  Ì­”( Ì­”) Ì­”, Ì­˜” Ì›” Ì›” Ì®”  Ì®”! Ì®”+ Ì®”, Ì®”2 Ì®#—” Ì›” Ì›” Ì¯”  Ì¯”! Ì¯”$ Ì¯”& Ì¯˜” Ì°” Ì°” Ì°”" Ì°”# Ì°”+ Ì°#”- Ì°%”. Ì°&’” Ì±” Ì±’”9 ÌœÌB”> ÌœÌO’” Ì
+” Ì–” Ì
+” Ì” Ì ”" Ì ”# Ì ”) Ì ™” Ìž” Ìž” Ìž”  Ìž”, Ìž”0 Ìž!”2 Ìž#”7 Ìž(”8 Ìž)’” Ì
+” Ì™”, Ì¡”- Ì¡”1 Ì¡#”3 Ì¡%”5 Ì¡'”6 Ì¡(”: Ì¡,”; Ì¡-”= Ì¡/””* Ìœ”. Ìœ”/ Ìœ”< Ìœ&’” Ìœ” Ìœ’” Ì›” Ì›’” Ì³” Ì³ž” Ì´” Ì´”# Ì´”% Ì´”) Ì´”+ Ì´”5 Ì´”6 Ì´ ”< Ì´&”> Ì´(”ÌI Ì´3”ÌK Ì´5”ÌO Ì´9”ÌQ Ì´;’” Ì³” Ì³–” Ì´” Ì´” ÌÀ” ÌÀ” ÌÀ” ÌÀ’” Ì³” Ì³–” Ì´” Ì´” ÌÁ” ÌÁ” ÌÁ” ÌÁ’” Ì³” Ì³–” Ì´” Ì´” ÌÂ”" ÌÂ”# ÌÂ”: ÌÂ.’” Ì³” Ì³Ü ” Ì´” Ì´” ÌÃ” ÌÃ” ÌÃ” ÌÃ”" ÌÃ”$ ÌÃ”% ÌÃ”' ÌÃ”, ÌÃ ”. ÌÃ"”Ì@ ÌÃ4”ÌB ÌÃ6”ÌI ÌÃ=”ÌK ÌÃ?”ÌL ÌÃÌ@”ÌN ÌÃÌB’” Ì³” Ì³ž” Ì´” Ì´” ÌÄ” ÌÄ” ÌÄ” ÌÄ”! ÌÄ”# ÌÄ”% ÌÄ”' ÌÄ”- ÌÄ!”/ ÌÄ#”1 ÌÄ%”3 ÌÄ'’” Ì³” Ì³—” Ì´” Ì´” ÌÅ” ÌÅ” ÌÅ” ÌÅ”  ÌÅÜ ” ÌÆ” ÌÆ” ÌÆ” ÌÆ” ÌÆ”& ÌÆ”' ÌÆ”) ÌÆ!”0 ÌÆ(”2 ÌÆ*”3 ÌÆ+”5 ÌÆ-”< ÌÆ4”> ÌÆ6”? ÌÆ7”ÌA ÌÆ9”ÌJ ÌÆÌB”ÌL ÌÆÌD”ÌN ÌÆÌF”ÌV ÌÆÌN”ÌX ÌÆÌP”Ì[ ÌÆÌS”Ì] ÌÆÌU”Ì_ ÌÆÌW”Ì` ÌÆÌX”Ìa ÌÆÌY’” ÌÇ” ÌÇ’” Ìµ” Ìµ˜” Ìµ” Ìµ” Ì»	”! Ì»”" Ì»”+ Ì»!”, Ì»"”2 Ì»(˜” Ìµ” Ìµ” Ì¼	” Ì¼” Ì¼”- Ì¼#”. Ì¼$”4 Ì¼*–” Ìµ” Ìµ” Ì½	” Ì½” Ì½” Ì½–” Ìµ” Ìµ” Ì¾	” Ì¾” Ì¾”  Ì¾”” Ì¶
+” Ì¶” Ì¶” Ì¶–” Ì¶
+” Ì¶” Ì·” Ì·” Ì·” Ì·–” Ì¶
+” Ì¶” Ì¸” Ì¸” Ì¸”$ Ì¸ ˜” Ì¶
+” Ì¶” Ì¹” Ì¹” Ì¹”& Ì¹"”' Ì¹#”+ Ì¹'’” Ì¶
+” Ì¶’” Ìµ” Ìµ’” Ì³” Ì³’” Ì´” Ì´’” Ìš” Ìš	‘” ÌÌÔrH–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜ7‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
+ ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  ÌŽ ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ìž ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ‘”  ÌÍ ‘”  ÌÎ ‘”  ÌÏ ‘”  ÌÐ ‘”  ÌÑ ‘”  ÌÒ ‘”  ÌÓ ‘”  ÌÔ ‘”  ÌÕ ‘”  ÌÖ ‘”  Ì× ‘”  ÌØ ‘”  ÌÙ ‘”  ÌÚ ‘”  ÌÛ ‘”  ÌÜ ‘”  ÌÝ ‘”  ÌÞ ‘”  Ìß ‘”  Ìà ‘”  Ìá ‘”  Ìâ ‘”  Ìã ‘”  Ìä ‘”  Ìå ‘”  Ìæ ‘”  Ìç ‘”  Ìè ‘”  Ìé ‘”  Ìê ‘”  Ìë ‘”  Ìì ‘”  Ìí ‘”  Ìî ‘”  Ìï ‘”  Ìð ‘”  Ìñ ‘”  Ìò ‘”  Ìó ‘”  Ìô ‘”  Ìõ ‘”  Ìö ‘”  Ì÷ ‘”  Ìø ‘”  Ìù ‘”  Ìú ‘”  Ìû ‘”  Ìü ‘”  Ìý ‘”  Ìþ ‘”  Ìÿ ‘”  Í  ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í	 ‘”  Í
+ ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í  ‘”  Í! ‘”  Í" ‘”  Í# ‘”  Í$ ‘”  Í% ‘”  Í& ‘”  Í' ‘”  Í( ‘”  Í) ‘”  Í* ‘”  Í+ ‘”  Í, ‘”  Í- ‘”  Í. ‘”  Í/ ‘”  Í0 ‘”  Í1 ‘”  Í2 ‘”  Í3 ‘”  Í4 ‘”  Í5 ‘”  Í6 ÔrI’§missing¦pluginÃ¦genAbcÂÔ  ÔrJ”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache‘ÔrK•¤type¥start£endªspecifiers¦source±ImportDeclarationÌ€ÌÎ’ÔrL•¤type¥start£end¨imported¥local¯ImportSpecifierÌ‰Ì˜ÔrM”¤type¥start£end¤nameªIdentifierÌ‰Ì˜¯MAX_DATA_LENGTHMªIdentifierÌ‰Ì˜¯MAX_DATA_LENGTHL¯ImportSpecifierÌšÌªMªIdentifierÌšÌª°NORMAL_FONT_SIZEMªIdentifierÌšÌª°NORMAL_FONT_SIZEÔrN•¤type¥start£end¥value£raw§LiteralÌ²ÌÍ¹../common/CommonConstants»'../common/CommonConstants'

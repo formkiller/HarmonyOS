@@ -1,0 +1,683 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚ_Aif (!("finalizeConstruction" in ViewPU.prototype)) {
+    Reflect.set(ViewPU.prototype, "finalizeConstruction", () => { });
+}
+/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License,Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { initTabBarData, GoodsCategory } from '../viewmodel/InitialData';
+import { LAYOUT_WIDTH_OR_HEIGHT, NORMAL_FONT_SIZE, BIGGER_FONT_SIZE, MAX_OFFSET_Y, REFRESH_TIME, GOODS_EVALUATE_FONT_SIZE, MAX_LINES_TEXT } from '../common/CommonConstants';
+import WaterfallGoods from './WaterfallGoodsComponent';
+import PutDownRefresh from './PutDownRefreshLayout';
+import SearchView from './SearchView';
+import SelectView from './SelectView';
+import CartView from './CartView';
+import { ListDataSource } from '../viewmodel/ListDataSource';
+import promptAction from '@ohos.promptAction';
+export default class TabBar extends ViewPU {
+    constructor(parent, params, __localStorage, elmtId = -1, paramsLambda = undefined, extraInfo) {
+        super(parent, __localStorage, elmtId, extraInfo);
+        if (typeof paramsLambda === "function") {
+            this.paramsGenerator_ = paramsLambda;
+        }
+        this.currentOffsetY = 0;
+        this.timer = 0;
+        this.__tabsIndex = new ObservedPropertySimplePU(0, this, "tabsIndex");
+        this.__refreshStatus = new ObservedPropertySimplePU(false, this, "refreshStatus");
+        this.__refreshText = new ObservedPropertyObjectPU({ "id": 16777232, "type": 10003, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" }, this, "refreshText");
+        this.__goodsListData = new ObservedPropertyObjectPU(new ListDataSource(), this, "goodsListData");
+        this.addProvidedVar("goodsListData", this.__goodsListData, false);
+        this.setInitiallyProvidedValue(params);
+        this.finalizeConstruction();
+    }
+    setInitiallyProvidedValue(params) {
+        if (params.currentOffsetY !== undefined) {
+            this.currentOffsetY = params.currentOffsetY;
+        }
+        if (params.timer !== undefined) {
+            this.timer = params.timer;
+        }
+        if (params.tabsIndex !== undefined) {
+            this.tabsIndex = params.tabsIndex;
+        }
+        if (params.refreshStatus !== undefined) {
+            this.refreshStatus = params.refreshStatus;
+        }
+        if (params.refreshText !== undefined) {
+            this.refreshText = params.refreshText;
+        }
+        if (params.goodsListData !== undefined) {
+            this.goodsListData = params.goodsListData;
+        }
+    }
+    updateStateVars(params) {
+    }
+    purgeVariableDependenciesOnElmtId(rmElmtId) {
+        this.__tabsIndex.purgeDependencyOnElmtId(rmElmtId);
+        this.__refreshStatus.purgeDependencyOnElmtId(rmElmtId);
+        this.__refreshText.purgeDependencyOnElmtId(rmElmtId);
+        this.__goodsListData.purgeDependencyOnElmtId(rmElmtId);
+    }
+    aboutToBeDeleted() {
+        this.__tabsIndex.aboutToBeDeleted();
+        this.__refreshStatus.aboutToBeDeleted();
+        this.__refreshText.aboutToBeDeleted();
+        this.__goodsListData.aboutToBeDeleted();
+        SubscriberManager.Get().delete(this.id__());
+        this.aboutToBeDeletedInternal();
+    }
+    get tabsIndex() {
+        return this.__tabsIndex.get();
+    }
+    set tabsIndex(newValue) {
+        this.__tabsIndex.set(newValue);
+    }
+    get refreshStatus() {
+        return this.__refreshStatus.get();
+    }
+    set refreshStatus(newValue) {
+        this.__refreshStatus.set(newValue);
+    }
+    get refreshText() {
+        return this.__refreshText.get();
+    }
+    set refreshText(newValue) {
+        this.__refreshText.set(newValue);
+    }
+    get goodsListData() {
+        return this.__goodsListData.get();
+    }
+    set goodsListData(newValue) {
+        this.__goodsListData.set(newValue);
+    }
+    /**
+     * Tabæ ‡ç­¾æ„å»ºå™¨
+     */
+    firstTabBar(parent = null) {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Column.create();
+            Column.width(LAYOUT_WIDTH_OR_HEIGHT);
+            Column.height(LAYOUT_WIDTH_OR_HEIGHT);
+            Column.justifyContent(FlexAlign.Center);
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.create({ "id": 16777233, "type": 10003, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" });
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.fontSize(this.tabsIndex === 0 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE);
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.fontColor(this.tabsIndex === 0 ? { "id": 16777252, "type": 10001, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" } : { "id": 16777253, "type": 10001, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" });
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.maxLines(MAX_LINES_TEXT);
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.minFontSize(this.tabsIndex === 0 ? NORMAL_FONT_SIZE : GOODS_EVALUATE_FONT_SIZE);
+            //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+            Text.maxFontSize(this.tabsIndex === 0 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE);
+        }, Text);
+        //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+        Text.pop();
+        Column.pop();
+    }
+    otherTabBar(content, index, parent = null) {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Column.create();
+            Column.width(LAYOUT_WIDTH_OR_HEIGHT);
+            Column.height(LAYOUT_WIDTH_OR_HEIGHT);
+            Column.justifyContent(FlexAlign.Center);
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create(content);
+            Text.fontSize(this.tabsIndex === index + 1 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE);
+            Text.fontColor(this.tabsIndex === index + 1 ? { "id": 16777252, "type": 10001, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" } : { "id": 16777253, "type": 10001, params: [], "bundleName": "com.example.list_harmony", "moduleName": "entry" });
+            Text.maxLines(MAX_LINES_TEXT);
+            Text.minFontSize(this.tabsIndex === index + 1 ? NORMAL_FONT_SIZE : GOODS_EVALUATE_FONT_SIZE);
+            Text.maxFontSize(this.tabsIndex === index + 1 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE);
+        }, Text);
+        Text.pop();
+        Column.pop();
+    }
+    /**
+     * ä¸‹æ‹‰åˆ·æ–°é€»è¾‘
+     * @param event
+     */
+    putDownRefresh(event) {
+        if (event === undefined) {
+            return;
+        }
+        switch (event.type) {
+            case TouchType.Down:
+                this.currentOffsetY = event.touches[0].y;
+                break;
+            case TouchType.Move:
+                // åªæœ‰åœ¨æœªåˆ·æ–°çŠ¶æ€ä¸‹æ‰æ£€æµ‹ä¸‹æ‹‰
+                if (!this.refreshStatus) {
+                    const offsetY = event.touches[0].y - this.currentOffsetY;
+                    // å‘ä¸‹æ‹‰åŠ¨è¶…è¿‡é˜ˆå€¼æ‰è§¦å‘åˆ·æ–°åŠ¨ç”»
+                    if (offsetY > MAX_OFFSET_Y) {
+                        this.refreshStatus = true;
+                    }
+                }
+                break;
+            case TouchType.Cancel:
+                this.refreshStatus = false;
+                break;
+            case TouchType.Up:
+                // åªæœ‰è§¦å‘äº†ä¸‹æ‹‰åˆ·æ–°æ‰æ‰§è¡Œ
+                if (this.refreshStatus) {
+                    // æ¸…é™¤ä¹‹å‰çš„å®šæ—¶å™¨ï¼Œé˜²æ­¢å¤šæ¬¡è§¦å‘
+                    clearTimeout(this.timer);
+                    // æ¨¡æ‹Ÿåç«¯çš„ç½‘ç»œå»¶è¿Ÿä»¥åŠå¤±è´¥æƒ…å†µ
+                    this.timer = setTimeout(() => {
+                        // 20% chance of failure
+                        if (Math.random() < 0.2) {
+                            promptAction.showToast({ message: 'åˆ·æ–°å¤±è´¥ï¼Œè¯·é‡è¯•', duration: 1500 });
+                        }
+                        else {
+                            // åˆ·æ–°æˆåŠŸï¼Œéšæœºæ‰“ä¹±æ•°æ®
+                            this.goodsListData.shuffle();
+                            promptAction.showToast({ message: 'åˆ—è¡¨å·²æ›´æ–°ï¼Œå‘ç°æ–°å†…å®¹', duration: 1000 });
+                        }
+                        this.refreshStatus = false;
+                    }, REFRESH_TIME);
+                }
+                // é‡ç½®èµ·å§‹ä½ç½®
+                this.currentOffsetY = 0;
+                break;
+            default:
+                break;
+        }
+    }
+    aboutToDisappear() {
+        clearTimeout(this.timer);
+    }
+    //æ„å»ºä¸»é¡µé¢
+    initialRender() {
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Tabs.create();
+            Tabs.onChange((index) => {
+                //tabåˆ‡æ¢ç›‘å¬ï¼ŒæŒ‰åˆ†ç±»ç­›é€‰å•†å“
+                this.tabsIndex = index;
+                // æ ¹æ®Tabç´¢å¼•ç­›é€‰å¯¹åº”åˆ†ç±»
+                if (index === 0) {
+                    this.goodsListData.filterByCategory(null); // ç²¾é€‰ - æ˜¾ç¤ºå…¨éƒ¨
+                }
+                else if (index === 1) {
+                    this.goodsListData.filterByCategory(GoodsCategory.PHONE); // æ‰‹æœº
+                }
+                else if (index === 2) {
+                    this.goodsListData.filterByCategory(GoodsCategory.CLOTHES); // æœé¥°
+                }
+                else if (index === 3) {
+                    this.goodsListData.filterByCategory(GoodsCategory.FURNITURE); // å®¶å±…
+                }
+            });
+            Tabs.vertical(false);
+        }, Tabs);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            TabContent.create(() => {
+                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                    Column.create();
+                    Column.width(LAYOUT_WIDTH_OR_HEIGHT);
+                    Column.height(LAYOUT_WIDTH_OR_HEIGHT);
+                    Column.onTouch((event) => {
+                        this.putDownRefresh(event);
+                    });
+                }, Column);
+                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                    If.create();
+                    if (this.refreshStatus) {
+                        this.ifElseBranchUpdateFunction(0, () => {
+                            {
+                                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                    if (isInitialRender) {
+                                        let componentCall = new PutDownRefresh(this, { refreshText: this.__refreshText }, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 142, col: 13 });
+                                        ViewPU.create(componentCall);
+                                        let paramsLambda = () => {
+                                            return {
+                                                refreshText: this.refreshText
+                                            };
+                                        };
+                                        componentCall.paramsGenerator_ = paramsLambda;
+                                    }
+                                    else {
+                                        this.updateStateVarsOfChildByElmtId(elmtId, {});
+                                    }
+                                }, { name: "PutDownRefresh" });
+                            }
+                        });
+                    }
+                    else {
+                        this.ifElseBranchUpdateFunction(1, () => {
+                        });
+                    }
+                }, If);
+                If.pop();
+                {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        if (isInitialRender) {
+                            let componentCall = new SearchView(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 144, col: 11 });
+                            ViewPU.create(componentCall);
+                            let paramsLambda = () => {
+                                return {};
+                            };
+                            componentCall.paramsGenerator_ = paramsLambda;
+                        }
+                        else {
+                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                        }
+                    }, { name: "SearchView" });
+                }
+                {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        if (isInitialRender) {
+                            let componentCall = new SelectView(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 145, col: 11 });
+                            ViewPU.create(componentCall);
+                            let paramsLambda = () => {
+                                return {};
+                            };
+                            componentCall.paramsGenerator_ = paramsLambda;
+                        }
+                        else {
+                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                        }
+                    }, { name: "SelectView" });
+                }
+                {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        if (isInitialRender) {
+                            let componentCall = new 
+                            // ç€‘å¸ƒæµä½œä¸ºä¸»æ»šåŠ¨åŒºåŸŸ
+                            WaterfallGoods(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 147, col: 11 });
+                            ViewPU.create(componentCall);
+                            let paramsLambda = () => {
+                                return {};
+                            };
+                            componentCall.paramsGenerator_ = paramsLambda;
+                        }
+                        else {
+                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                        }
+                    }, { name: "WaterfallGoods" });
+                }
+                Column.pop();
+            });
+            TabContent.tabBar({ builder: this.firstTabBar.bind(this) });
+        }, TabContent);
+        TabContent.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            ForEach.create();
+            const forEachItemGenFunction = (_item, index) => {
+                const item = _item;
+                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                    TabContent.create(() => {
+                        this.observeComponentCreation2((elmtId, isInitialRender) => {
+                            If.create();
+                            if (this.tabsIndex === (index !== undefined ? index + 1 : 0)) {
+                                this.ifElseBranchUpdateFunction(0, () => {
+                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                        If.create();
+                                        if (index === 3) { // Cart is now index 3 (è´­ç‰©è½¦)
+                                            this.ifElseBranchUpdateFunction(0, () => {
+                                                {
+                                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                                        if (isInitialRender) {
+                                                            let componentCall = new CartView(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 161, col: 17 });
+                                                            ViewPU.create(componentCall);
+                                                            let paramsLambda = () => {
+                                                                return {};
+                                                            };
+                                                            componentCall.paramsGenerator_ = paramsLambda;
+                                                        }
+                                                        else {
+                                                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                                                        }
+                                                    }, { name: "CartView" });
+                                                }
+                                            });
+                                        }
+                                        else {
+                                            this.ifElseBranchUpdateFunction(1, () => {
+                                                this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                                    // æ‰‹æœºã€æœé¥°ã€å®¶å…·åˆ†ç±»é¡µ - ç»Ÿä¸€ä½¿ç”¨ç€‘å¸ƒæµ
+                                                    Column.create();
+                                                    // æ‰‹æœºã€æœé¥°ã€å®¶å…·åˆ†ç±»é¡µ - ç»Ÿä¸€ä½¿ç”¨ç€‘å¸ƒæµ
+                                                    Column.width(LAYOUT_WIDTH_OR_HEIGHT);
+                                                    // æ‰‹æœºã€æœé¥°ã€å®¶å…·åˆ†ç±»é¡µ - ç»Ÿä¸€ä½¿ç”¨ç€‘å¸ƒæµ
+                                                    Column.height(LAYOUT_WIDTH_OR_HEIGHT);
+                                                }, Column);
+                                                {
+                                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                                        if (isInitialRender) {
+                                                            let componentCall = new SearchView(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 165, col: 19 });
+                                                            ViewPU.create(componentCall);
+                                                            let paramsLambda = () => {
+                                                                return {};
+                                                            };
+                                                            componentCall.paramsGenerator_ = paramsLambda;
+                                                        }
+                                                        else {
+                                                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                                                        }
+                                                    }, { name: "SearchView" });
+                                                }
+                                                {
+                                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                                        if (isInitialRender) {
+                                                            let componentCall = new SelectView(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 166, col: 19 });
+                                                            ViewPU.create(componentCall);
+                                                            let paramsLambda = () => {
+                                                                return {};
+                                                            };
+                                                            componentCall.paramsGenerator_ = paramsLambda;
+                                                        }
+                                                        else {
+                                                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                                                        }
+                                                    }, { name: "SelectView" });
+                                                }
+                                                {
+                                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                                        if (isInitialRender) {
+                                                            let componentCall = new WaterfallGoods(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/view/TabBarsComponent.ets", line: 167, col: 19 });
+                                                            ViewPU.create(componentCall);
+                                                            let paramsLambda = () => {
+                                                                return {};
+                                                            };
+                                                            componentCall.paramsGenerator_ = paramsLambda;
+                                                        }
+                                                        else {
+                                                            this.updateStateVarsOfChildByElmtId(elmtId, {});
+                                                        }
+                                                    }, { name: "WaterfallGoods" });
+                                                }
+                                                // æ‰‹æœºã€æœé¥°ã€å®¶å…·åˆ†ç±»é¡µ - ç»Ÿä¸€ä½¿ç”¨ç€‘å¸ƒæµ
+                                                Column.pop();
+                                            });
+                                        }
+                                    }, If);
+                                    If.pop();
+                                });
+                            }
+                            else {
+                                this.ifElseBranchUpdateFunction(1, () => {
+                                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                        // Placeholder for non-active tabs to save resources
+                                        Column.create();
+                                        // Placeholder for non-active tabs to save resources
+                                        Column.width(LAYOUT_WIDTH_OR_HEIGHT);
+                                        // Placeholder for non-active tabs to save resources
+                                        Column.height(LAYOUT_WIDTH_OR_HEIGHT);
+                                    }, Column);
+                                    // Placeholder for non-active tabs to save resources
+                                    Column.pop();
+                                });
+                            }
+                        }, If);
+                        If.pop();
+                    });
+                    TabContent.tabBar({ builder: () => {
+                            this.otherTabBar.call(this, item, index !== undefined ? index : 0);
+                        } });
+                }, TabContent);
+                TabContent.pop();
+            };
+            this.forEachUpdateFunction(elmtId, initTabBarData, forEachItemGenFunction, undefined, true, false);
+        }, ForEach);
+        ForEach.pop();
+        Tabs.pop();
+    }
+    rerender() {
+        this.updateDirtyElements();
+    }
+}
+//# sourceMappingURL=TabBarsComponent.js.mapÂ™ÙCF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\InitialData.etsÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsÙJF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\WaterfallGoodsComponent.etsÙGF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\PutDownRefreshLayout.etsÙ=F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\SearchView.etsÙ=F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\SelectView.etsÙ;F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\CartView.etsÙFF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\ListDataSource.etsÙW hvigor_ignore_E:_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.promptAction.d.tsÙCF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\TabBarsComponent.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo¯hostModulesInfo°belongModulePath§checker¬shouldEmitJs¥entryÃÂ¼F:\MIPPv2\Mall_v3\Mall\entry¶F:\MIPPv2\Mall_v3\Mall¥entry¥1.0.0Ô  ‘ÔrC’²hostDependencyName®hostModuleName¸../view/TabBarsComponent¥entry¼F:\MIPPv2\Mall_v3\Mall\entryÔrDÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFile³createIntrinsicTypeÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  ÃÃÚê/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License,Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { initTabBarData, GoodsCategory } from '../viewmodel/InitialData';
+import {
+  LAYOUT_WIDTH_OR_HEIGHT,
+  NORMAL_FONT_SIZE,
+  BIGGER_FONT_SIZE,
+  MAX_FONT_SIZE,
+  MAX_OFFSET_Y,
+  REFRESH_TIME,
+  GOODS_EVALUATE_FONT_SIZE,
+  MAX_LINES_TEXT
+} from '../common/CommonConstants';
+import GoodsList from './GoodsListComponent';
+import WaterfallGoods from './WaterfallGoodsComponent';
+import PutDownRefresh from './PutDownRefreshLayout';
+import SearchView from './SearchView';
+import SelectView from './SelectView';
+import CartView from './CartView';
+import { ListDataSource } from '../viewmodel/ListDataSource';
+import promptAction from '@ohos.promptAction';
+
+@Component
+export default struct TabBar {
+  private currentOffsetY: number = 0;
+  private timer: number = 0;
+  @State tabsIndex: number = 0;//é€‰ä¸­çš„tabç´¢å¼•
+  @State refreshStatus: boolean = false;//æ˜¯å¦åˆ·æ–°çŠ¶æ€
+  @State refreshText: Resource = $r('app.string.refresh_text');
+  @Provide goodsListData: ListDataSource = new ListDataSource();//å…±äº«æ•°æ®æº
+
+
+/**
+ * Tabæ ‡ç­¾æ„å»ºå™¨
+ */
+  @Builder
+  firstTabBar() {
+    Column() {
+      //é€‰ä¸­æ—¶å­—ä½“å˜å¤§å˜è‰²
+      Text($r('app.string.selected'))
+        .fontSize(this.tabsIndex === 0 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE)
+        .fontColor(this.tabsIndex === 0 ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
+        .maxLines(MAX_LINES_TEXT)
+        .minFontSize(this.tabsIndex === 0 ? NORMAL_FONT_SIZE : GOODS_EVALUATE_FONT_SIZE)
+        .maxFontSize(this.tabsIndex === 0 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE)
+    }
+    .width(LAYOUT_WIDTH_OR_HEIGHT)
+    .height(LAYOUT_WIDTH_OR_HEIGHT)
+    .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  otherTabBar(content: Resource, index: number) {
+    Column() {
+      Text(content)
+        .fontSize(this.tabsIndex === index + 1 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE)
+        .fontColor(this.tabsIndex === index + 1 ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
+        .maxLines(MAX_LINES_TEXT)
+        .minFontSize(this.tabsIndex === index + 1 ? NORMAL_FONT_SIZE : GOODS_EVALUATE_FONT_SIZE)
+        .maxFontSize(this.tabsIndex === index + 1 ? BIGGER_FONT_SIZE : NORMAL_FONT_SIZE)
+    }
+    .width(LAYOUT_WIDTH_OR_HEIGHT)
+    .height(LAYOUT_WIDTH_OR_HEIGHT)
+    .justifyContent(FlexAlign.Center)
+  }
+
+
+/**
+ * ä¸‹æ‹‰åˆ·æ–°é€»è¾‘
+ * @param event
+ */
+  putDownRefresh(event?: TouchEvent): void {
+    if (event === undefined) {
+      return;
+    }
+    switch (event.type) {
+      case TouchType.Down:
+        this.currentOffsetY = event.touches[0].y;
+        break;
+      case TouchType.Move:
+        // åªæœ‰åœ¨æœªåˆ·æ–°çŠ¶æ€ä¸‹æ‰æ£€æµ‹ä¸‹æ‹‰
+        if (!this.refreshStatus) {
+          const offsetY = event.touches[0].y - this.currentOffsetY;
+          // å‘ä¸‹æ‹‰åŠ¨è¶…è¿‡é˜ˆå€¼æ‰è§¦å‘åˆ·æ–°åŠ¨ç”»
+          if (offsetY > MAX_OFFSET_Y) {
+            this.refreshStatus = true;
+          }
+        }
+        break;
+      case TouchType.Cancel:
+        this.refreshStatus = false;
+        break;
+      case TouchType.Up:
+        // åªæœ‰è§¦å‘äº†ä¸‹æ‹‰åˆ·æ–°æ‰æ‰§è¡Œ
+        if (this.refreshStatus) {
+          // æ¸…é™¤ä¹‹å‰çš„å®šæ—¶å™¨ï¼Œé˜²æ­¢å¤šæ¬¡è§¦å‘
+          clearTimeout(this.timer);
+          // æ¨¡æ‹Ÿåç«¯çš„ç½‘ç»œå»¶è¿Ÿä»¥åŠå¤±è´¥æƒ…å†µ
+          this.timer = setTimeout(() => {
+            // 20% chance of failure
+            if (Math.random() < 0.2) {
+               promptAction.showToast({ message: 'åˆ·æ–°å¤±è´¥ï¼Œè¯·é‡è¯•', duration: 1500 });
+            } else {
+               // åˆ·æ–°æˆåŠŸï¼Œéšæœºæ‰“ä¹±æ•°æ®
+               this.goodsListData.shuffle();
+               promptAction.showToast({ message: 'åˆ—è¡¨å·²æ›´æ–°ï¼Œå‘ç°æ–°å†…å®¹', duration: 1000 });
+            }
+            this.refreshStatus = false;
+          }, REFRESH_TIME);
+        }
+        // é‡ç½®èµ·å§‹ä½ç½®
+        this.currentOffsetY = 0;
+        break;
+      default:
+        break;
+    }
+  }
+
+  aboutToDisappear() {
+    clearTimeout(this.timer);
+  }
+
+  //æ„å»ºä¸»é¡µé¢
+  build() {
+    Tabs() {
+      TabContent() {
+        Column() {
+          if (this.refreshStatus) {
+            PutDownRefresh({ refreshText: $refreshText })
+          }
+          SearchView()
+          SelectView()
+          // ç€‘å¸ƒæµä½œä¸ºä¸»æ»šåŠ¨åŒºåŸŸ
+          WaterfallGoods()
+        }
+        .width(LAYOUT_WIDTH_OR_HEIGHT)
+        .height(LAYOUT_WIDTH_OR_HEIGHT)
+        .onTouch((event?: TouchEvent) => {
+          this.putDownRefresh(event);
+        })
+      }
+      .tabBar(this.firstTabBar)
+
+      ForEach(initTabBarData, (item: Resource, index?: number) => {
+        TabContent() {
+          if (this.tabsIndex === (index !== undefined ? index + 1 : 0)) {
+             if (index === 3) { // Cart is now index 3 (è´­ç‰©è½¦)
+                CartView()
+             } else {
+                // æ‰‹æœºã€æœé¥°ã€å®¶å…·åˆ†ç±»é¡µ - ç»Ÿä¸€ä½¿ç”¨ç€‘å¸ƒæµ
+                Column() {
+                  SearchView()
+                  SelectView()
+                  WaterfallGoods()
+                }
+                .width(LAYOUT_WIDTH_OR_HEIGHT)
+                .height(LAYOUT_WIDTH_OR_HEIGHT)
+             }
+          } else {
+             // Placeholder for non-active tabs to save resources
+             Column().width(LAYOUT_WIDTH_OR_HEIGHT).height(LAYOUT_WIDTH_OR_HEIGHT)
+          }
+        }
+        .tabBar(this.otherTabBar(item, index !== undefined ? index : 0))
+      })
+    }
+    .onChange((index: number) => {
+      //tabåˆ‡æ¢ç›‘å¬ï¼ŒæŒ‰åˆ†ç±»ç­›é€‰å•†å“
+      this.tabsIndex = index;
+      // æ ¹æ®Tabç´¢å¼•ç­›é€‰å¯¹åº”åˆ†ç±»
+      if (index === 0) {
+        this.goodsListData.filterByCategory(null); // ç²¾é€‰ - æ˜¾ç¤ºå…¨éƒ¨
+      } else if (index === 1) {
+        this.goodsListData.filterByCategory(GoodsCategory.PHONE); // æ‰‹æœº
+      } else if (index === 2) {
+        this.goodsListData.filterByCategory(GoodsCategory.CLOTHES); // æœé¥°
+      } else if (index === 3) {
+        this.goodsListData.filterByCategory(GoodsCategory.FURNITURE); // å®¶å±…
+      }
+    })
+    .vertical(false)
+  }
+}ÀÔrE™²@ohos.promptAction¹../common/CommonConstants¹./WaterfallGoodsComponent¶./PutDownRefreshLayout¬./SearchView¸../viewmodel/InitialData¬./SelectViewª./CartView»../viewmodel/ListDataSourceÔrF—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÃÙW hvigor_ignore_E:_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.promptAction.d.tsAÃªoh-resolveÂFAÂÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsAÃªoh-resolveÂFAÂÙJF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\WaterfallGoodsComponent.etsAÃªoh-resolveÂFAÂÙGF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\PutDownRefreshLayout.etsAÃªoh-resolveÂFAÂÙ=F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\SearchView.etsAÃªoh-resolveÂFAÂÙCF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\InitialData.etsAÃªoh-resolveÂFAÂÙ=F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\SelectView.etsAÃªoh-resolveÂFAÂÙ;F:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\view\CartView.etsAÃªoh-resolveÂFAÂÙFF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\ListDataSource.etsAÃªoh-resolveÂ“ÔrG–§version¤fileªsourceRoot§sources¥names¨mappings³TabBarsComponent.js ‘´TabBarsComponent.etsÜ¶‘”    ‘” š”   ” ”	 	” ” ”& &”( (”. .”ÌH ÌH”ÌI ÌIÜ ”   ” ”	 ” ”! ”1 ”3 ”ÌC ”ÌE ”ÌQ ”ÌS ”Ì_ ”Ìa ”Ìy ”Ì{ ”Ì‰ ”Ì‹ ”Ì‘ ”Ì¬ "”Ì­ #–”   ” ” ” ”6 6”7 7–”   ” ” ” ”3 3”4 4–”   ” ” ” ”% %”& &–”   ” ” ” ”% %”& &–”   ” ” ” ”! !”" "˜”    ”  ”	  	”  ”  ”  ”<  <”=  =–”  ! ” !” !” !”- !-”. !.–”  $ ” $” $” $” $” $‘” # ’” %#” %$’” &” &’”8 '”9 '’”< ("”ÌA ('””< *+”Ì@ */”ÌN *=”ÌP *?‘” !.’” '	” '’” '	” '’” (	” (’” (	” (’” )	” )’” )	” )’” *” *’” *” *‘” - ‘” /’” 1” 1’” 2” 2
+–” 2” 2
+” ;” ;
+” ;”/ ;!–” 2” 2
+” <” <” <”0 <"˜” 2” 2
+” =”! =”" =”+ =”, =”2 =$’” 3” 3’” 4” 4
+’” 3” 3Ü ” 4” 4
+” 5	” 5” 5” 5” 5”( 5 ”- 5%”. 5&”/ 5'”0 5(”1 5)”ÌA 59”ÌB 5:”ÌC 5;”ÌD 5<”ÌT 5ÌL’” 3” 3Ÿ” 4” 4
+” 6	” 6” 6” 6”  6”) 6!”. 6&”/ 6'”0 6(”1 6)”Ì¡ 6ÌG”Ì¢ 6ÌH”Í 6Ìg’” 3” 3–” 4” 4
+” 7	” 7” 7”( 7 ’” 3” 3Ü ” 4” 4
+” 8	” 8” 8”! 8”" 8”+ 8#”0 8(”1 8)”2 8*”3 8+”4 8,”ÌD 8<”ÌE 8=”ÌF 8>”ÌG 8?”Ì_ 8ÌW’” 3” 3Ü ” 4” 4
+” 9	” 9” 9”! 9”" 9”+ 9#”0 9(”1 9)”2 9*”3 9+”4 9,”ÌD 9<”ÌE 9=”ÌF 9>”ÌG 9?”ÌW 9ÌO’” 3” 3’” 4” 4
+’” 2” 2
+‘” >–” ÌA” ÌA” ÌA” ÌA” ÌA!” ÌA.’” ÌB” ÌB
+–” ÌB” ÌB
+” ÌJ” ÌJ
+” ÌJ”/ ÌJ!–” ÌB” ÌB
+” ÌK” ÌK” ÌK”0 ÌK"˜” ÌB” ÌB
+” ÌL”! ÌL”" ÌL”+ ÌL”, ÌL”2 ÌL$”” ÌC” ÌC
+” ÌC” ÌCÜ ” ÌC” ÌC
+” ÌD	” ÌD” ÌD” ÌD” ÌD”( ÌD ”- ÌD%”2 ÌD*”5 ÌD-”6 ÌD.”7 ÌD/”8 ÌD0”9 ÌD1”ÌI ÌDÌA”ÌJ ÌDÌB”ÌK ÌDÌC”ÌL ÌDÌD”Ì\ ÌDÌTÜ ” ÌC” ÌC
+” ÌE	” ÌE” ÌE” ÌE”  ÌE”) ÌE!”. ÌE&”3 ÌE+”6 ÌE.”7 ÌE/”8 ÌE0”9 ÌE1”Ì© ÌEÌO”Ìª ÌEÌP”Í ÌEÌo–” ÌC” ÌC
+” ÌF	” ÌF” ÌF”( ÌF Ü ” ÌC” ÌC
+” ÌG	” ÌG” ÌG”! ÌG”" ÌG”+ ÌG#”0 ÌG(”5 ÌG-”8 ÌG0”9 ÌG1”: ÌG2”; ÌG3”< ÌG4”ÌL ÌGÌD”ÌM ÌGÌE”ÌN ÌGÌF”ÌO ÌGÌG”Ìg ÌGÌ_Ü ” ÌC” ÌC
+” ÌH	” ÌH” ÌH”! ÌH”" ÌH”+ ÌH#”0 ÌH(”5 ÌH-”8 ÌH0”9 ÌH1”: ÌH2”; ÌH3”< ÌH4”ÌL ÌHÌD”ÌM ÌHÌE”ÌN ÌHÌF”ÌO ÌHÌG”Ì_ ÌHÌW’” ÌC” ÌC
+’” ÌB” ÌB
+‘” ÌM‘” ÌP ‘” ÌS”” ÌT” ÌT” ÌT” ÌT#–” ÌU” ÌU” ÌU” ÌU” ÌU”! ÌU’” ÌV” ÌV‘”	 ÌW–” ÌX” ÌX” ÌX” ÌX” ÌX” ÌX•” ÌY” ÌY” ÌY” ÌY” ÌY” ÌZ” ÌZ” ÌZ”# ÌZ”& ÌZ”+ ÌZ#”, ÌZ$”3 ÌZ+”4 ÌZ,”5 ÌZ-”6 ÌZ.”7 ÌZ/”8 ÌZ0”9 ÌZ1’” Ì[” Ì[•” Ì\” Ì\” Ì\” Ì\” Ì\’” Ì]”! Ì]—” Ì^” Ì^” Ì^” Ì^” Ì^”' Ì^”) Ì^!Ü ” Ì_
+” Ì_”! Ì_”$ Ì_”) Ì_”* Ì_ ”1 Ì_'”2 Ì_(”3 Ì_)”4 Ì_*”5 Ì_+”6 Ì_,”9 Ì_/”= Ì_3”> Ì_4”ÌL Ì_ÌB”ÌM Ì_ÌC’” Ì`
+”& Ì`–” Ìa
+” Ìa” Ìa”" Ìa”. Ìa$”0 Ìa&—” Ìb” Ìb” Ìb”* Ìb”- Ìb!”1 Ìb%”2 Ìb&‘” Ìc‘” Ìd	’” Ìe” Ìe•” Ìf” Ìf” Ìf” Ìf”! Ìf—” Ìg” Ìg” Ìg”" Ìg”% Ìg”* Ìg"”+ Ìg#’” Ìh” Ìh•” Ìi” Ìi” Ìi” Ìi” Ìi’” Ìj” Ìj–” Ìk” Ìk” Ìk” Ìk”& Ìk”( Ìk ’” Ìl
+”& Ìl˜” Ìm
+”  Ìm”! Ìm”% Ìm”& Ìm”+ Ìm!”, Ìm"”- Ìm#’” Ìn
+”& Ìn™” Ìo
+” Ìo” Ìo” Ìo”! Ìo”+ Ìo!”, Ìo"”/ Ìo%”1 Ìo'’” Ìp”0 Ìp$™” Ìq” Ìq”  Ìq”! Ìq”' Ìq”) Ìq”, Ìq ”/ Ìq#”1 Ìq%Ü ” Ìr”( Ìr”) Ìr”2 Ìr%”3 Ìr&”5 Ìr(”< Ìr/”> Ìr1”ÌH Ìr;”ÌJ Ìr=”ÌR ÌrÌE”ÌT ÌrÌG”ÌX ÌrÌK”ÌZ ÌrÌM”Ì[ ÌrÌN”Ì\ ÌrÌO‘” Ìs‘” Ìs’” Ìt”* Ìt˜” Ìu”  Ìu”! Ìu”. Ìu!”/ Ìu"”6 Ìu)”8 Ìu+”9 Ìu,Ü ” Ìv”( Ìv”) Ìv”2 Ìv%”3 Ìv&”5 Ìv(”< Ìv/”> Ìv1”ÌK Ìv>”ÌM ÌvÌ@”ÌU ÌvÌH”ÌW ÌvÌJ”Ì[ ÌvÌN”Ì] ÌvÌP”Ì^ ÌvÌQ”Ì_ ÌvÌR‘” Ìw—” Ìx” Ìx” Ìx”* Ìx”- Ìx!”2 Ìx&”3 Ìx'–” Ìy
+” Ìy” Ìy”# Ìy”$ Ìy”% Ìy‘” Ìz	’” Ì{” Ì{—” Ì|” Ì|” Ì|”# Ì|”& Ì|”' Ì|”( Ì| ’” Ì}” Ì}‘” Ì~’” Ì” Ì‘”	 Ì€’” Ì” Ì’” Ìƒ” Ìƒ˜” Ì„” Ì„” Ì„” Ì„” Ì„” Ì„”  Ì„”! Ì„’” Ì…” Ì…’” Ì‡” Ì‡	‘” Ìˆ’” Ì‰” Ì‰™” Ì‰” Ì‰” Ì³” Ì³” Ì³” Ì³”  Ì³”" Ì³”$ Ì³ ’” Ì´”! Ì´—” Ìµ” Ìµ
+” Ìµ” Ìµ”! Ìµ”& Ìµ”' Ìµ’” Ì¶”  Ì¶–” Ì·” Ì·
+” Ì·” Ì·” Ì·”! Ì·œ” Ì¸” Ì¸” Ì¸”& Ì¸”' Ì¸”7 Ì¸+”8 Ì¸,”< Ì¸0”= Ì¸1”> Ì¸2”? Ì¸3”ÌK Ì¸?‘” Ì¹–” Ì¹” Ì¹” Ì¹”# Ì¹”$ Ì¹”& Ì¹” Ìº” Ìº” Ìº”& Ìº”' Ìº”7 Ìº+”8 Ìº,”ÌE Ìº9”ÌF Ìº:”ÌK Ìº?”ÌL ÌºÌ@”ÌM ÌºÌA”ÌN ÌºÌB”ÌS ÌºÌG‘” Ì»–” Ì»” Ì»” Ì»”# Ì»”$ Ì»”& Ì»” Ì¼” Ì¼” Ì¼”& Ì¼”' Ì¼”7 Ì¼+”8 Ì¼,”ÌE Ì¼9”ÌF Ì¼:”ÌM Ì¼ÌA”ÌN Ì¼ÌB”ÌO Ì¼ÌC”ÌP Ì¼ÌD”ÌU Ì¼ÌI‘” Ì½–” Ì½” Ì½” Ì½”# Ì½”$ Ì½”& Ì½” Ì¾” Ì¾” Ì¾”& Ì¾”' Ì¾”7 Ì¾+”8 Ì¾,”ÌE Ì¾9”ÌF Ì¾:”ÌO Ì¾ÌC”ÌP Ì¾ÌD”ÌQ Ì¾ÌE”ÌR Ì¾ÌF”ÌW Ì¾ÌK‘” Ì¿’” ÌÀ” ÌÀ–” Ì‰” Ì‰” ÌÁ” ÌÁ” ÌÁ” ÌÁ’” Ì‹” Ì‹–” Ì‹” Ì‹” Ì”	”  Ì””! Ì””7 Ì”%–” Ì‹” Ì‹” Ì•	”! Ì•”" Ì•”8 Ì•&™” Ì‹” Ì‹” Ì–	”" Ì–”# Ì–”$ Ì–”) Ì–$”+ Ì–&”- Ì–(˜” Ì—
+” Ì—” Ì—”+ Ì—”, Ì—”1 Ì—#”2 Ì—$”3 Ì—%’” Ì˜” Ì˜	–” ÌŒ
+” ÌŒ” ÌŒ” ÌŒ”* ÌŒ ”, ÌŒ"—”Ì@ Ì”ÌN Ì”ÌU Ì”ÌW Ì”Ìb Ì(”Ìv Ì6”Ìx Ì8’”0 Ì”; Ì(‘” Ì‘” Ì’”4 Ì
+”> Ì’”4 Ì
+”> Ì’” Ì‘
+”) Ì‘’” Ì’
+”* Ì’’” Ì‹” Ì‹–” Ìš” Ìš”) Ìš”- Ìš”. Ìš”9 Ìš’” Ìœ” Ìœ’”3 Ìœ/”8 Ìœ=Ü ” Ì
+”  Ì”$ Ì”% Ì”. Ì”3 Ì!”4 Ì"”9 Ì'”> Ì,”ÌG Ì5”ÌH Ì6”ÌI Ì7”ÌJ Ì8”ÌO Ì=”ÌR ÌÌ@”ÌS ÌÌA”ÌT ÌÌB”ÌU ÌÌC”ÌV ÌÌD”ÌW ÌÌE”ÌX ÌÌF”ÌZ ÌÌH˜”( ÌŸ”, ÌŸ”1 ÌŸ”6 ÌŸ”7 ÌŸ”9 ÌŸ”; ÌŸ ”ÌW ÌŸ<’”ÌT Ì ”Ì\ Ì ‘”) Ì¡‘”- Ì¡’”4 Ì¢”ÌL Ì¢(’”4 Ì£”: Ì£’”4 Ì¢”ÌL Ì¢(–”4 Ì£”: Ì£”; Ì¨”Ì@ Ì¨”ÌA Ì¨”ÌW Ì¨-’”4 Ì¢”ÌL Ì¢(–”4 Ì£”: Ì£”; Ì©”ÌA Ì©”ÌB Ì©”ÌX Ì©.’”ÌT Ì¤”Ì^ Ì¤’”ÌT Ì¥”Ì^ Ì¥’”ÌT Ì¦”Ìb Ì¦ ’”0 Ì¢”ÌH Ì¢(’”0 Ì£”6 Ì£‘”) Ìª‘” Ì«‘”! Ì«’”( Ì¬”Ì\ Ì¬ÌA’”( Ì­”. Ì­’”( Ì¬”Ì\ Ì¬ÌA–”( Ì­”. Ì­”/ Ì­”4 Ì­”5 Ì­”ÌK Ì­2’”( Ì¬”Ì\ Ì¬ÌA–”( Ì­”. Ì­”/ Ì­4”5 Ì­:”6 Ì­;”ÌL Ì­ÌQ’”$ Ì¬”ÌX Ì¬ÌA’”$ Ì­”* Ì­‘” Ì®’” Ì°	”% Ì°Ü ” Ì°”  Ì°”! Ì°”, Ì° ”8 Ì°!”< Ì°%”> Ì°'”ÌC Ì°,”ÌH Ì°1”ÌQ Ì°:”ÌR Ì°;”ÌS Ì°<”ÌT Ì°=”ÌY Ì°ÌB”ÌZ Ì°ÌC”Ì[ Ì°ÌD”Ì\ Ì°ÌE”Ì] Ì°ÌF’”/ Ìœ”= Ìœ’” Ìœ” Ìœ’” Ì‰” Ì‰‘” ÌÂÔrH–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜ»‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
+ ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ì ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ‘”  ÌÍ ‘”  ÌÎ ‘”  ÌÏ ‘”  ÌĞ ‘”  ÌÑ ‘”  ÌÒ ‘”  ÌÓ ‘”  ÌÔ ‘”  ÌÕ ‘”  ÌÖ ‘”  Ì× ‘”  ÌØ ‘”  ÌÙ ‘”  ÌÚ ‘”  ÌÛ ‘”  ÌÜ ‘”  Ìİ ‘”  ÌŞ ‘”  Ìß ‘”  Ìà ‘”  Ìá ‘”  Ìâ ‘”  Ìã ‘”  Ìä ‘”  Ìå ‘”  Ìæ ‘”  Ìç ‘”  Ìè ‘”  Ìé ‘”  Ìê ‘”  Ìë ‘”  Ìì ‘”  Ìí ‘”  Ìî ‘”  Ìï ‘”  Ìğ ‘”  Ìñ ‘”  Ìò ‘”  Ìó ‘”  Ìô ‘”  Ìõ ‘”  Ìö ‘”  Ì÷ ‘”  Ìø ‘”  Ìù ‘”  Ìú ‘”  Ìû ‘”  Ìü ‘”  Ìı ‘”  Ìş ‘”  Ìÿ ‘”  Í  ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í	 ‘”  Í
+ ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í  ‘”  Í! ‘”  Í" ‘”  Í# ‘”  Í$ ‘”  Í% ‘”  Í& ‘”  Í' ‘”  Í( ‘”  Í) ‘”  Í* ‘”  Í+ ‘”  Í, ‘”  Í- ‘”  Í. ‘”  Í/ ‘”  Í0 ‘”  Í1 ‘”  Í2 ‘”  Í3 ‘”  Í4 ‘”  Í5 ‘”  Í6 ‘”  Í7 ‘”  Í8 ‘”  Í9 ‘”  Í: ‘”  Í; ‘”  Í< ‘”  Í= ‘”  Í> ‘”  Í? ‘”  Í@ ‘”  ÍA ‘”  ÍB ‘”  ÍC ‘”  ÍD ‘”  ÍE ‘”  ÍF ‘”  ÍG ‘”  ÍH ‘”  ÍI ‘”  ÍJ ‘”  ÍK ‘”  ÍL ‘”  ÍM ‘”  ÍN ‘”  ÍO ‘”  ÍP ‘”  ÍQ ‘”  ÍR ‘”  ÍS ‘”  ÍT ‘”  ÍU ‘”  ÍV ‘”  ÍW ‘”  ÍX ‘”  ÍY ‘”  ÍZ ‘”  Í[ ‘”  Í\ ‘”  Í] ‘”  Í^ ‘”  Í_ ‘”  Í` ‘”  Ía ‘”  Íb ‘”  Íc ‘”  Íd ‘”  Íe ‘”  Íf ‘”  Íg ‘”  Íh ‘”  Íi ‘”  Íj ‘”  Ík ‘”  Íl ‘”  Ím ‘”  Ín ‘”  Ío ‘”  Íp ‘”  Íq ‘”  Ír ‘”  Ís ‘”  Ít ‘”  Íu ‘”  Ív ‘”  Íw ‘”  Íx ‘”  Íy ‘”  Íz ‘”  Í{ ‘”  Í| ‘”  Í} ‘”  Í~ ‘”  Í ‘”  Í€ ‘”  Í ‘”  Í‚ ‘”  Íƒ ‘”  Í„ ‘”  Í… ‘”  Í† ‘”  Í‡ ‘”  Íˆ ‘”  Í‰ ‘”  ÍŠ ‘”  Í‹ ‘”  ÍŒ ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í‘ ‘”  Í’ ‘”  Í“ ‘”  Í” ‘”  Í• ‘”  Í– ‘”  Í— ‘”  Í˜ ‘”  Í™ ‘”  Íš ‘”  Í› ‘”  Íœ ‘”  Í ‘”  Í ‘”  ÍŸ ‘”  Í  ‘”  Í¡ ‘”  Í¢ ‘”  Í£ ‘”  Í¤ ‘”  Í¥ ‘”  Í¦ ‘”  Í§ ‘”  Í¨ ‘”  Í© ‘”  Íª ‘”  Í« ‘”  Í¬ ‘”  Í­ ‘”  Í® ‘”  Í¯ ‘”  Í° ‘”  Í± ‘”  Í² ‘”  Í³ ‘”  Í´ ‘”  Íµ ‘”  Í¶ ‘”  Í· ‘”  Í¸ ‘”  Í¹ ‘”  Íº ÔrI’§missing¦pluginÃ¦genAbcÂÔ  ÔrJ”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache™ÔrK•¤type¥start£endªspecifiers¦source±ImportDeclarationÍéÍ2’ÔrL•¤type¥start£end¨imported¥local¯ImportSpecifierÍòÍ ÔrM”¤type¥start£end¤nameªIdentifierÍòÍ ®initTabBarDataMªIdentifierÍòÍ ®initTabBarDataL¯ImportSpecifierÍÍMªIdentifierÍÍ­GoodsCategoryMªIdentifierÍÍ­GoodsCategoryÔrN•¤type¥start£end¥value£raw§LiteralÍÍ1¸../viewmodel/InitialDataº'../viewmodel/InitialData'K±ImportDeclarationÍ4Íá—L¯ImportSpecifierÍ=ÍSMªIdentifierÍ=ÍS¶LAYOUT_WIDTH_OR_HEIGHTMªIdentifierÍ=ÍS¶LAYOUT_WIDTH_OR_HEIGHTL¯ImportSpecifierÍUÍeMªIdentifierÍUÍe°NORMAL_FONT_SIZEMªIdentifierÍUÍe°NORMAL_FONT_SIZEL¯ImportSpecifierÍgÍwMªIdentifierÍgÍw°BIGGER_FONT_SIZEMªIdentifierÍgÍw°BIGGER_FONT_SIZEL¯ImportSpecifierÍyÍ…MªIdentifierÍyÍ…¬MAX_OFFSET_YMªIdentifierÍyÍ…¬MAX_OFFSET_YL¯ImportSpecifierÍ‡Í“MªIdentifierÍ‡Í“¬REFRESH_TIMEMªIdentifierÍ‡Í“¬REFRESH_TIMEL¯ImportSpecifierÍ•Í­MªIdentifierÍ•Í­¸GOODS_EVALUATE_FONT_SIZEMªIdentifierÍ•Í­¸GOODS_EVALUATE_FONT_SIZEL¯ImportSpecifierÍ¯Í½MªIdentifierÍ¯Í½®MAX_LINES_TEXTMªIdentifierÍ¯Í½®MAX_LINES_TEXTN§LiteralÍÅÍà¹../common/CommonConstants»'../common/CommonConstants'K±ImportDeclarationÍãÍ‘ÔrO”¤type¥start£end¥local¶ImportDefaultSpecifierÍêÍøMªIdentifierÍêÍø®WaterfallGoodsN§LiteralÍşÍ¹./WaterfallGoodsComponent»'./WaterfallGoodsComponent'K±ImportDeclarationÍÍP‘O¶ImportDefaultSpecifierÍ#Í1MªIdentifierÍ#Í1®PutDownRefreshN§LiteralÍ7ÍO¶./PutDownRefreshLayout¸'./PutDownRefreshLayout'K±ImportDeclarationÍRÍx‘O¶ImportDefaultSpecifierÍYÍcMªIdentifierÍYÍcªSearchViewN§LiteralÍiÍw¬./SearchView®'./SearchView'K±ImportDeclarationÍzÍ ‘O¶ImportDefaultSpecifierÍÍ‹MªIdentifierÍÍ‹ªSelectViewN§LiteralÍ‘ÍŸ¬./SelectView®'./SelectView'K±ImportDeclarationÍ¢ÍÄ‘O¶ImportDefaultSpecifierÍ©Í±MªIdentifierÍ©Í±¨CartViewN§LiteralÍ·ÍÃª./CartView¬'./CartView'K±ImportDeclarationÍÆÍ‘L¯ImportSpecifierÍÏÍİMªIdentifierÍÏÍİ®ListDataSourceMªIdentifierÍÏÍİ®ListDataSourceN§LiteralÍåÍ»../viewmodel/ListDataSource½'../viewmodel/ListDataSource'K±ImportDeclarationÍÍ3‘O¶ImportDefaultSpecifierÍÍMªIdentifierÍÍ¬promptActionN§LiteralÍÍ2²@ohos.promptAction´'@ohos.promptAction'

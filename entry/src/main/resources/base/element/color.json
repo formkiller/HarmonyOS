@@ -1,0 +1,44 @@
+{
+  "color": [
+    {
+      "name": "white",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "primaryBgColor",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "gray",
+      "value": "#989A9C"
+    },
+    {
+      "name": "deepGray",
+      "value": "#182431"
+    },
+    {
+      "name": "freshRed",
+      "value": "#E92F4F"
+    },
+    {
+      "name": "page_background",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "card_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_primary",
+      "value": "#182431"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#989A9C"
+    },
+    {
+      "name": "search_bg",
+      "value": "#F5F5F5"
+    }
+  ]
+}

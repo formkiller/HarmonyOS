@@ -1,0 +1,515 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚH/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License,Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { goodsInitialList, GoodsListItemType } from './InitialData';
+import { MAGNIFICATION, MAX_DATA_LENGTH } from '../common/CommonConstants';
+/**
+ * create a List range
+ */
+const createListRange = () => {
+    let result = new Array();
+    for (let i = 0; i < MAGNIFICATION; i++) {
+        result = result.concat(goodsInitialList);
+    }
+    return result;
+};
+/**
+ * LazyLoad Class
+ */
+class BasicDataSource {
+    constructor() {
+        this.listeners = []; //ç›‘å¬å™¨æ•°ç»„
+    }
+    totalCount() {
+        return 0;
+    }
+    getData(index) {
+        return undefined;
+    }
+    registerDataChangeListener(listener) {
+        if (this.listeners.indexOf(listener) < 0) {
+            this.listeners.push(listener);
+        }
+    }
+    unregisterDataChangeListener(listener) {
+        const position = this.listeners.indexOf(listener);
+        if (position >= 0) {
+            this.listeners.splice(position, 1);
+        }
+    }
+    notifyDataReload() {
+        this.listeners.forEach((listener) => {
+            listener.onDataReloaded();
+        });
+    }
+    notifyDataAdd(index) {
+        this.listeners.forEach((listener) => {
+            listener.onDataAdd(index);
+        });
+    }
+    notifyDataChange(index) {
+        this.listeners.forEach((listener) => {
+            listener.onDataChange(index);
+        });
+    }
+    notifyDataDelete(index) {
+        this.listeners.forEach((listener) => {
+            listener.onDataDelete(index);
+        });
+    }
+    notifyDataMove(from, to) {
+        this.listeners.forEach((listener) => {
+            listener.onDataMove(from, to);
+        });
+    }
+}
+// æ’åºç±»å‹æšä¸¾
+export var SortType;
+(function (SortType) {
+    SortType[SortType["DEFAULT"] = 0] = "DEFAULT";
+    SortType[SortType["PRICE_ASC"] = 1] = "PRICE_ASC";
+    SortType[SortType["PRICE_DESC"] = 2] = "PRICE_DESC";
+    SortType[SortType["SALES"] = 3] = "SALES"; // é”€é‡ä¼˜å…ˆ
+})(SortType || (SortType = {}));
+//å•†å“æ•°æ®æºç±»
+export class ListDataSource extends BasicDataSource {
+    constructor() {
+        super(...arguments);
+        this.listData = createListRange(); //å•†å“æ•°ç»„
+        this.originalData = createListRange();
+        this.currentCategory = null; // å½“å‰åˆ†ç±»
+        this.currentKeyword = ''; // å½“å‰æœç´¢è¯
+        this.currentSortType = SortType.DEFAULT; // å½“å‰æ’åº
+        this.currentMinPrice = 0; // æœ€ä½ä»·
+        this.currentMaxPrice = Number.MAX_VALUE; // æœ€é«˜ä»·
+    }
+    //LazyForEach è°ƒç”¨è¿™ä¸ªæ–¹æ³•è·å–å¯è§åŒºåŸŸæ€»æ•°
+    totalCount() {
+        return this.listData.length;
+    }
+    // LazyForEachæŒ‰éœ€è°ƒç”¨è¿™ä¸ªæ–¹æ³•è·å–å•ä¸ªå•†å“
+    getData(index) {
+        if (index < 0 || index >= this.listData.length) {
+            return this.listData[0]; // é˜²å¾¡æ€§è¿”å›
+        }
+        return this.listData[index];
+    }
+    //åŠ è½½æ›´å¤šï¼Œè¿”å›æ˜¯å¦æˆåŠŸåŠ è½½ï¼ˆæ ¹æ®å½“å‰åˆ†ç±»åŠ è½½ï¼‰
+    pushData() {
+        if (this.listData.length < MAX_DATA_LENGTH) {
+            // è¿™é‡Œçš„é€»è¾‘éœ€è¦æ ¹æ®æœç´¢æ¡ä»¶æ¥åŠ è½½ï¼Œç°åœ¨çš„æ¨¡æ‹Ÿæ•°æ®æ¯”è¾ƒç®€å•ï¼Œ
+            // å®é™…ä¸Šåº”è¯¥è¯·æ±‚åç«¯å¸¦å‚æ•°çš„æ¥å£ã€‚
+            // ä¸ºç®€å•èµ·è§ï¼Œæˆ‘ä»¬è¿½åŠ æ•°æ®åå†æ¬¡æ‰§è¡Œä¸€æ¬¡æœ¬åœ°ç­›é€‰
+            let dataToAdd = goodsInitialList;
+            if (dataToAdd.length > 0) {
+                // å…ˆç”Ÿæˆæ–°IDé¿å…keyé‡å¤
+                let newItems = [];
+                dataToAdd.forEach(item => {
+                    newItems.push(new GoodsListItemType(item.goodsImg, item.goodsName, item.title, item.price, item.priceVal, item.reviewCount, item.positiveRate, item.category, item.aspectRatio));
+                });
+                // ä¸´æ—¶æ”¾å…¥ listData ä»¥ä¾¿äºç­›é€‰
+                this.originalData = this.originalData.concat(newItems);
+                // é‡æ–°åº”ç”¨æ‰€æœ‰ç­›é€‰æ¡ä»¶
+                this.applyFilter();
+                return true;
+            }
+        }
+        return false;
+    }
+    //é€šçŸ¥uiæ›´æ–°
+    reloadData(newData) {
+        this.listData = newData;
+        this.notifyDataReload();
+    }
+    // ç»Ÿä¸€çš„ç­›é€‰æ‰§è¡Œæ–¹æ³•
+    applyFilter() {
+        let result = this.originalData;
+        // 1. åˆ†ç±»ç­›é€‰
+        if (this.currentCategory !== null) {
+            result = result.filter(item => item.category === this.currentCategory);
+        }
+        // 2. å…³é”®è¯ç­›é€‰
+        if (this.currentKeyword && this.currentKeyword.trim() !== '') {
+            result = result.filter(item => item.title.toLowerCase().includes(this.currentKeyword.toLowerCase()));
+        }
+        // 3. ä»·æ ¼åŒºé—´ç­›é€‰
+        if (this.currentMinPrice > 0) {
+            result = result.filter(item => item.priceVal >= this.currentMinPrice);
+        }
+        if (this.currentMaxPrice < Number.MAX_VALUE) {
+            result = result.filter(item => item.priceVal <= this.currentMaxPrice);
+        }
+        // 4. æ’åº
+        if (this.currentSortType === SortType.PRICE_ASC) {
+            result.sort((a, b) => a.priceVal - b.priceVal);
+        }
+        else if (this.currentSortType === SortType.PRICE_DESC) {
+            result.sort((a, b) => b.priceVal - a.priceVal);
+        }
+        else if (this.currentSortType === SortType.SALES) {
+            result.sort((a, b) => b.reviewCount - a.reviewCount);
+        }
+        this.reloadData(result);
+    }
+    // ç®€å•çš„å…³é”®è¯ç­›é€‰æ¥å£ï¼ˆå…¼å®¹æ—§ä»£ç ï¼‰
+    filter(keyword) {
+        this.currentKeyword = keyword;
+        this.applyFilter();
+    }
+    // é«˜çº§ç­›é€‰æ¥å£
+    advancedFilter(minPrice, maxPrice, sortType) {
+        this.currentMinPrice = minPrice;
+        this.currentMaxPrice = maxPrice;
+        this.currentSortType = sortType;
+        this.applyFilter();
+    }
+    // æŒ‰åˆ†ç±»ç­›é€‰å•†å“
+    filterByCategory(category) {
+        this.currentCategory = category;
+        this.applyFilter();
+    }
+    sort(type) {
+        // å…¼å®¹æ—§æ¥å£ï¼Œæ˜ å°„åˆ°æ–°çš„æ’åºç±»å‹
+        let sortType = SortType.DEFAULT;
+        if (type === 1)
+            sortType = SortType.PRICE_ASC;
+        if (type === 2)
+            sortType = SortType.PRICE_DESC;
+        this.currentSortType = sortType;
+        this.applyFilter();
+    }
+    // éšæœºæ‰“ä¹±æ•°æ® (Shuffle)
+    shuffle() {
+        // Fisher-Yates Shuffle Algorithm (ArkTS compatible)
+        for (let i = this.originalData.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            let temp = this.originalData[i];
+            this.originalData[i] = this.originalData[j];
+            this.originalData[j] = temp;
+        }
+        // é‡æ–°åº”ç”¨ç­›é€‰ä»¥æ›´æ–°æ˜¾ç¤º
+        this.applyFilter();
+    }
+}
+//# sourceMappingURL=ListDataSource.js.mapÂ’ÙCF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\InitialData.etsÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsÙFF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\ListDataSource.etsÔrBœªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo¯hostModulesInfo°belongModulePath§checker¬shouldEmitJs¥entryÃÂ¼F:\MIPPv2\Mall_v3\Mall\entry¶F:\MIPPv2\Mall_v3\Mall¥entry¥1.0.0Ô  ’ÔrC’²hostDependencyName®hostModuleName»../viewmodel/ListDataSource¥entryC»../viewmodel/ListDataSource¥entry¼F:\MIPPv2\Mall_v3\Mall\entryÔrDÜ ®¬getNodeCount²getIdentifierCount®getSymbolCount¬getTypeCountµgetInstantiationCountµgetRelationCacheSizes±isUndefinedSymbol±isArgumentsSymbol¯isUnknownSymbol¯getMergedSymbol®getDiagnostics´getGlobalDiagnostics´getRecursionIdentity¶getUnmatchedProperties¹getTypeOfSymbolAtLocation¯getTypeOfSymbolÙ(getSymbolsOfParameterPropertyDeclaration·getDeclaredTypeOfSymbol³getPropertiesOfType±getPropertyOfTypeÙ"getPrivateIdentifierPropertyOfType·getTypeOfPropertyOfType²getIndexInfoOfType³getIndexInfosOfTypeºgetIndexInfosOfIndexSymbol³getSignaturesOfType²getIndexTypeOfType¬getIndexType¬getBaseTypes¸getBaseTypeOfLiteralType®getWidenedType³getTypeFromTypeNode°getParameterTypeÙ$getParameterIdentifierNameAtPosition¸getPromisedTypeOfPromise®getAwaitedType¸getReturnTypeOfSignature®isNullableType¯getNullableType²getNonNullableType²getNonOptionalType°getTypeArguments®typeToTypeNodeÙ$indexInfoToIndexSignatureDeclaration¿signatureToSignatureDeclaration²symbolToEntityName²symbolToExpression¬symbolToNodeÙ!symbolToTypeParameterDeclarations¼symbolToParameterDeclarationºtypeParameterToDeclaration±getSymbolsInScope³getSymbolAtLocation·getIndexInfosAtLocationÙ!getShorthandAssignmentValueSymbolÙ#getExportSpecifierLocalTargetSymbol·getExportSymbolOfSymbol±getTypeAtLocationÙ tryGetTypeAtLocationWithoutCheckºgetTypeOfAssignmentPatternÙ*getPropertySymbolOfDestructuringAssignment±signatureToString¬typeToString®symbolToStringµtypePredicateToString®writeSignature©writeType«writeSymbol²writeTypePredicate¼getAugmentedPropertiesOfType®getRootSymbols²getSymbolOfExpando±getContextualTypeÙ(getContextualTypeForObjectLiteralElementÙ#getContextualTypeForArgumentAtIndexÙ getContextualTypeForJsxAttribute²isContextSensitiveÙ!getTypeOfPropertyOfContextualTypeµgetFullyQualifiedNameÙ#tryGetResolvedSignatureWithoutCheck´getResolvedSignatureÙ/getResolvedSignatureForStringLiteralCompletionsÙ$getResolvedSignatureForSignatureHelpµgetExpandedParameters¹hasEffectiveRestParameterºcontainsArgumentsReference°getConstantValueµisValidPropertyAccessÙ#isValidPropertyAccessForCompletions»getSignatureFromDeclarationºisImplementationOfOverload¹getImmediateAliasedSymbol°getAliasedSymbol¯getEmitResolver²getExportsOfModule¿getExportsAndPropertiesOfModuleÙ forEachExportAndPropertyOfModule¯getSymbolWalker±getAmbientModules¹getJsxIntrinsicTagNamesAt³isOptionalParameter»tryGetMemberInModuleExportsÙ(tryGetMemberInModuleExportsAndProperties´tryFindAmbientModuleÙ(tryFindAmbientModuleWithoutAugmentations¯getApparentType¬getUnionType²isTypeAssignableTo³createAnonymousType¯createSignature¬createSymbol¯createIndexInfoªgetAnyType­getStringType­getNumberType±createPromiseType¯createArrayType¹getElementTypeOfArrayType®getBooleanType¬getFalseType«getTrueType«getVoidType°getUndefinedType«getNullType¯getESSymbolType¬getNeverType¯getOptionalType®getPromiseType²getPromiseLikeType´getAsyncIterableType²isSymbolAccessible«isArrayType«isTupleType¯isArrayLikeTypeÙ#isTypeInvalidDueToUnionDiscriminantºgetExactOptionalProperties¿getAllPossiblePropertiesOfTypesÙ(getSuggestedSymbolForNonexistentPropertyÙ#getSuggestionForNonexistentPropertyÙ,getSuggestedSymbolForNonexistentJSXAttributeÙ&getSuggestedSymbolForNonexistentSymbolÙ!getSuggestionForNonexistentSymbolÙ&getSuggestedSymbolForNonexistentModuleÙ!getSuggestionForNonexistentExportÙ+getSuggestedSymbolForNonexistentClassMember·getBaseConstraintOfType»getDefaultFromTypeParameter«resolveName¯getJsxNamespaceµgetJsxFragmentFactory¸getAccessibleSymbolChain»getTypePredicateOfSignature¹resolveExternalModuleName»resolveExternalModuleSymbol°tryGetThisTypeAt¹getTypeArgumentConstraint¸getSuggestionDiagnostics¸runWithCancellationTokenÙ3getLocalTypeParametersOfClassOrInterfaceOrTypeAlias´isDeclarationVisible´isPropertyAccessible»getTypeOnlyAliasDeclaration¿getMemberOverrideModifierStatusÙ!isTypeParameterPossiblyReferenced²getConstEnumRelate´clearConstEnumRelateµdeleteConstEnumRelateÙ$getTypeArgumentsForResolvedSignatureµgetCheckedSourceFilesÙ"collectHaveTsNoCheckFilesForLinter·clearQualifiedNameCache®isStaticRecord²isStaticSourceFile³createIntrinsicTypeÔ  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  Ô  ÃÃÚÄ/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License,Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { goodsInitialList, GoodsListItemType, GoodsCategory } from './InitialData';
+import { MAGNIFICATION, MAX_DATA_LENGTH } from '../common/CommonConstants';
+
+/**
+ * create a List range
+ */
+const createListRange = (): GoodsListItemType[] => {
+  let result = new Array<GoodsListItemType>();
+  for (let i = 0; i < MAGNIFICATION; i++) {
+    result = result.concat(goodsInitialList);
+  }
+  return result;
+}
+
+/**
+ * LazyLoad Class
+ */
+class BasicDataSource implements IDataSource {
+  private listeners: DataChangeListener[] = [];//ç›‘å¬å™¨æ•°ç»„
+
+  public totalCount(): number {
+    return 0;
+  }
+
+  public getData(index: number): GoodsListItemType | undefined {
+    return undefined;
+  }
+
+  registerDataChangeListener(listener: DataChangeListener): void {
+    if (this.listeners.indexOf(listener) < 0) {
+      this.listeners.push(listener);
+    }
+  }
+
+  unregisterDataChangeListener(listener: DataChangeListener): void {
+    const position = this.listeners.indexOf(listener);
+    if (position >= 0) {
+      this.listeners.splice(position, 1);
+    }
+  }
+
+  notifyDataReload(): void {
+    this.listeners.forEach((listener: DataChangeListener) => {
+      listener.onDataReloaded();
+    })
+  }
+
+  notifyDataAdd(index: number): void {
+    this.listeners.forEach((listener: DataChangeListener) => {
+      listener.onDataAdd(index);
+    })
+  }
+
+  notifyDataChange(index: number): void {
+    this.listeners.forEach((listener: DataChangeListener) => {
+      listener.onDataChange(index);
+    })
+  }
+
+  notifyDataDelete(index: number): void {
+    this.listeners.forEach((listener: DataChangeListener) => {
+      listener.onDataDelete(index);
+    })
+  }
+
+  notifyDataMove(from: number, to: number): void {
+    this.listeners.forEach((listener: DataChangeListener) => {
+      listener.onDataMove(from, to);
+    })
+  }
+}
+
+  // æ’åºç±»å‹æšä¸¾
+export enum SortType {
+  DEFAULT = 0, // ç»¼åˆ
+  PRICE_ASC = 1, // ä»·æ ¼å‡åº
+  PRICE_DESC = 2, // ä»·æ ¼é™åº
+  SALES = 3 // é”€é‡ä¼˜å…ˆ
+}
+
+//å•†å“æ•°æ®æºç±»
+export class ListDataSource extends BasicDataSource {
+  private listData = createListRange();//å•†å“æ•°ç»„
+  private originalData = createListRange();
+  private currentCategory: GoodsCategory | null = null; // å½“å‰åˆ†ç±»
+  private currentKeyword: string = ''; // å½“å‰æœç´¢è¯
+  private currentSortType: SortType = SortType.DEFAULT; // å½“å‰æ’åº
+  private currentMinPrice: number = 0; // æœ€ä½ä»·
+  private currentMaxPrice: number = Number.MAX_VALUE; // æœ€é«˜ä»·
+
+  //LazyForEach è°ƒç”¨è¿™ä¸ªæ–¹æ³•è·å–å¯è§åŒºåŸŸæ€»æ•°
+  public totalCount(): number {
+    return this.listData.length;
+  }
+
+  // LazyForEachæŒ‰éœ€è°ƒç”¨è¿™ä¸ªæ–¹æ³•è·å–å•ä¸ªå•†å“
+  public getData(index: number): GoodsListItemType {
+    if (index < 0 || index >= this.listData.length) {
+      return this.listData[0]; // é˜²å¾¡æ€§è¿”å›
+    }
+    return this.listData[index];
+  }
+
+  //åŠ è½½æ›´å¤šï¼Œè¿”å›æ˜¯å¦æˆåŠŸåŠ è½½ï¼ˆæ ¹æ®å½“å‰åˆ†ç±»åŠ è½½ï¼‰
+  public pushData(): boolean {
+    if (this.listData.length < MAX_DATA_LENGTH) {
+      // è¿™é‡Œçš„é€»è¾‘éœ€è¦æ ¹æ®æœç´¢æ¡ä»¶æ¥åŠ è½½ï¼Œç°åœ¨çš„æ¨¡æ‹Ÿæ•°æ®æ¯”è¾ƒç®€å•ï¼Œ
+      // å®é™…ä¸Šåº”è¯¥è¯·æ±‚åç«¯å¸¦å‚æ•°çš„æ¥å£ã€‚
+      // ä¸ºç®€å•èµ·è§ï¼Œæˆ‘ä»¬è¿½åŠ æ•°æ®åå†æ¬¡æ‰§è¡Œä¸€æ¬¡æœ¬åœ°ç­›é€‰
+      let dataToAdd = goodsInitialList;
+      
+      if (dataToAdd.length > 0) {
+        // å…ˆç”Ÿæˆæ–°IDé¿å…keyé‡å¤
+        let newItems: GoodsListItemType[] = [];
+        dataToAdd.forEach(item => {
+           newItems.push(new GoodsListItemType(item.goodsImg, item.goodsName, item.title, item.price, item.priceVal, item.reviewCount, item.positiveRate, item.category, item.aspectRatio));
+        });
+
+        // ä¸´æ—¶æ”¾å…¥ listData ä»¥ä¾¿äºç­›é€‰
+        this.originalData = this.originalData.concat(newItems);
+        
+        // é‡æ–°åº”ç”¨æ‰€æœ‰ç­›é€‰æ¡ä»¶
+        this.applyFilter();
+        
+        return true;
+      }
+    }
+    return false;  
+  }
+
+  //é€šçŸ¥uiæ›´æ–°
+  public reloadData(newData: GoodsListItemType[]): void {
+    this.listData = newData;
+    this.notifyDataReload();
+  }
+
+  // ç»Ÿä¸€çš„ç­›é€‰æ‰§è¡Œæ–¹æ³•
+  private applyFilter() {
+    let result = this.originalData;
+
+    // 1. åˆ†ç±»ç­›é€‰
+    if (this.currentCategory !== null) {
+      result = result.filter(item => item.category === this.currentCategory);
+    }
+
+    // 2. å…³é”®è¯ç­›é€‰
+    if (this.currentKeyword && this.currentKeyword.trim() !== '') {
+      result = result.filter(item => item.title.toLowerCase().includes(this.currentKeyword.toLowerCase()));
+    }
+
+    // 3. ä»·æ ¼åŒºé—´ç­›é€‰
+    if (this.currentMinPrice > 0) {
+      result = result.filter(item => item.priceVal >= this.currentMinPrice);
+    }
+    if (this.currentMaxPrice < Number.MAX_VALUE) {
+      result = result.filter(item => item.priceVal <= this.currentMaxPrice);
+    }
+
+    // 4. æ’åº
+    if (this.currentSortType === SortType.PRICE_ASC) {
+      result.sort((a, b) => a.priceVal - b.priceVal);
+    } else if (this.currentSortType === SortType.PRICE_DESC) {
+      result.sort((a, b) => b.priceVal - a.priceVal);
+    } else if (this.currentSortType === SortType.SALES) {
+      result.sort((a, b) => b.reviewCount - a.reviewCount);
+    }
+
+    this.reloadData(result);
+  }
+
+  // ç®€å•çš„å…³é”®è¯ç­›é€‰æ¥å£ï¼ˆå…¼å®¹æ—§ä»£ç ï¼‰
+  public filter(keyword: string): void {
+    this.currentKeyword = keyword;
+    this.applyFilter();
+  }
+
+  // é«˜çº§ç­›é€‰æ¥å£
+  public advancedFilter(minPrice: number, maxPrice: number, sortType: SortType) {
+    this.currentMinPrice = minPrice;
+    this.currentMaxPrice = maxPrice;
+    this.currentSortType = sortType;
+    this.applyFilter();
+  }
+
+
+  // æŒ‰åˆ†ç±»ç­›é€‰å•†å“
+  public filterByCategory(category: GoodsCategory | null): void {
+    this.currentCategory = category;
+    this.applyFilter();
+  }
+
+  public sort(type: number): void {
+    // å…¼å®¹æ—§æ¥å£ï¼Œæ˜ å°„åˆ°æ–°çš„æ’åºç±»å‹
+    let sortType = SortType.DEFAULT;
+    if (type === 1) sortType = SortType.PRICE_ASC;
+    if (type === 2) sortType = SortType.PRICE_DESC;
+    this.currentSortType = sortType;
+    this.applyFilter();
+  }
+
+  // éšæœºæ‰“ä¹±æ•°æ® (Shuffle)
+  public shuffle(): void {
+    // Fisher-Yates Shuffle Algorithm (ArkTS compatible)
+    for (let i = this.originalData.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        let temp = this.originalData[i];
+        this.originalData[i] = this.originalData[j];
+        this.originalData[j] = temp;
+    }
+    // é‡æ–°åº”ç”¨ç­›é€‰ä»¥æ›´æ–°æ˜¾ç¤º
+    this.applyFilter();
+  }
+}
+ÀÔrE’­./InitialData¹../common/CommonConstantsÔrF—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÂÙCF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\viewmodel\InitialData.etsAÃªoh-resolveÂFAÂÙDF:\MIPPv2\Mall_v3\Mall\entry\src\main\ets\common\CommonConstants.etsAÃªoh-resolveÂ“ÔrG–§version¤fileªsourceRoot§sources¥names¨mappings±ListDataSource.js ‘²ListDataSource.etsÜ Ì‘”    ‘” š”   ” ”	 	” ” ”, ,”. =”4 ÌC”ÌC ÌR”ÌD ÌSš”   ” ”	 	” ” ”' '”) )”/ /”ÌJ ÌJ”ÌK ÌK‘”   ‘” –”   ” ” ” ” 0” 2˜” ” ” ” ” ” ” -” .” ”	 ” ” ” ” ” ” ” ”% #”' %”( &”* (”, *š” ” 
+” ” ” ” ” ”/ +”0 ,”1 -‘” ”” ” 	” ” “”   ” ” ‘”   ‘” “”    ”  ”  ‘”   —” !
+” !” !,” !.” !/” !/”$ !6’” ÌU ” ÌU’” #	” #”” $” $” $” $’” %” %”” '	” '” '” '”” (” (” (” (’” )” )”” +” +” +”' +9” ,” ,” ,” ,” ,” ,”" ,”# ,”+ ,'”, ,(”/ ,+”0 ,,”2 ,.š” -” -
+” -” -” -” -”  -”( -"”) -#”* -$‘”	 .’” /” /”” 1”  1”! 1”) 1;” 2” 2
+” 2” 2” 2” 2”' 2#”( 2$”/ 2+”0 2,”8 24”9 25”: 26–” 3” 3” 3” 3” 3” 3œ” 4” 4
+” 4” 4” 4”! 4”" 4”* 4$”, 4&”- 4'”. 4(”/ 4)‘”	 5’” 6” 6’” 8” 8›” 9” 9” 9	” 9” 9” 9” 9”  9”( 98”* 9:”, 9<–” :” :” :”# :”% :”& : ”” ;”	 ;”
+ ;” ;’” <” <”” >” >” >” >›” ?” ?” ?	” ?” ?” ?” ?”  ?”( ?8”* ?:”, ?<˜” Ì@” Ì@” Ì@” Ì@” Ì@”$ Ì@”% Ì@”& Ì@ ”” ÌA”	 ÌA”
+ ÌA” ÌA’” ÌB” ÌB”” ÌD” ÌD” ÌD” ÌD ›” ÌE” ÌE” ÌE	” ÌE” ÌE” ÌE” ÌE”  ÌE”( ÌE8”* ÌE:”, ÌE<˜” ÌF” ÌF” ÌF”! ÌF”" ÌF”' ÌF!”( ÌF"”) ÌF#”” ÌG”	 ÌG”
+ ÌG” ÌG’” ÌH” ÌH”” ÌJ” ÌJ” ÌJ” ÌJ ›” ÌK” ÌK” ÌK	” ÌK” ÌK” ÌK” ÌK”  ÌK”( ÌK8”* ÌK:”, ÌK<˜” ÌL” ÌL” ÌL”! ÌL”" ÌL”' ÌL!”( ÌL"”) ÌL#”” ÌM”	 ÌM”
+ ÌM” ÌM’” ÌN” ÌN–” ÌP” ÌP” ÌP” ÌP” ÌP” ÌP)›” ÌQ” ÌQ” ÌQ	” ÌQ” ÌQ” ÌQ” ÌQ”  ÌQ”( ÌQ8”* ÌQ:”, ÌQ<š” ÌR” ÌR” ÌR” ÌR”  ÌR”$ ÌR”& ÌR ”( ÌR"”) ÌR#”* ÌR$”” ÌS”	 ÌS”
+ ÌS” ÌS’” ÌT” ÌT‘” ÌU’”  ÌW”	 ÌW•”  ÌX ” ÌX” ÌX ” ÌX” Ì]“”  ÌX ” ÌX” ÌX“” ÌY”1 ÌY”2 ÌY“” ÌZ”5 ÌZ”6 ÌZ“” Ì[”7 Ì[”8 Ì[•” Ì\”- Ì\”. Ì\”/ Ì\”6 Ì\—”  Ì] ” Ì]” ÌX” ÌX” ÌX” ÌX”  Ì]’”  Ì_ ” Ì_–”  Ì` ” Ì`” Ì`” Ì`”$ Ì`$”3 Ì`3‘” Ì` ˜” Ìa
+” Ìa” Ìa”' Ìa$”) Ìa&”* Ìa'”+ Ìa'”1 Ìa-–” Ìb
+” Ìb” Ìb”+ Ìb(”- Ìb*”. Ìb+—” Ìc
+” Ìc” Ìc2”# Ìc6”$ Ìc7”% Ìc8”, Ìc?—” Ìd
+” Ìd” Ìd#”  Ìd%”! Ìd&”" Ìd'”* Ìd/™” Ìe
+” Ìe” Ìe&”' Ìe.”( Ìe/”/ Ìe6”0 Ìe7”1 Ìe8”8 Ìe?—” Ìf
+” Ìf” Ìf$”  Ìf%”! Ìf&”" Ìf'”( Ìf-™” Ìg
+” Ìg” Ìg$”% Ìg*”& Ìg+”/ Ìg4”0 Ìg5”1 Ìg6”7 Ìg<’” Ìã ” Ìã’” Ìi”  Ìi’” Ìj	” Ìj˜” Ìk” Ìk” Ìk” Ìk” Ìk” Ìk”# Ìk”$ Ìk ’” Ìl” Ìl’” Ìn”  Ìn”” Ìo	” Ìo” Ìo” Ìo” Ìp” Ìp” Ìp” Ìp” Ìp” Ìp” Ìp”" Ìp”& Ìp"”' Ìp#”/ Ìp+”0 Ìp,”6 Ìp2”8 Ìp4›” Ìq” Ìq” Ìq” Ìq”  Ìq”! Ìq”" Ìq”# Ìq”$ Ìq”% Ìq”- Ìq'‘”	 Ìr™” Ìs” Ìs” Ìs” Ìs” Ìs” Ìs”" Ìs”# Ìs”$ Ìs ’” Ìt” Ìt’” Ìv” Ìv’” Ìw	” Ìwš” Ìx” Ìx” Ìx” Ìx” Ìx” Ìx”  Ìx”# Ìx”2 Ìx.”4 Ìx0’” Ìy”, Ìy&’” Ìz” Ìz’” Ì{”& Ì{ –” Ì|” Ì|
+” Ì|” Ì|”, Ì|&”- Ì|'˜” Ì~” Ì~
+” Ì~” Ì~”  Ì~”# Ì~”$ Ì~”& Ì~ ’” Ì”  Ì–” Ì€” Ì€” Ì€” Ì€,”! Ì€.”" Ì€/˜” Ì” Ì” Ì”! Ì”" Ì”& Ì”' Ì”) Ì!Ü .” Ì‚” Ì‚” Ì‚”! Ì‚”" Ì‚”& Ì‚”7 Ì‚.”8 Ì‚/”< Ì‚3”= Ì‚4”ÌE Ì‚<”ÌG Ì‚>”ÌK Ì‚ÌB”ÌL Ì‚ÌC”ÌU Ì‚ÌL”ÌW Ì‚ÌN”Ì[ Ì‚ÌR”Ì\ Ì‚ÌS”Ìa Ì‚ÌX”Ìc Ì‚ÌZ”Ìg Ì‚Ì^”Ìh Ì‚Ì_”Ìm Ì‚Ìd”Ìo Ì‚Ìf”Ìs Ì‚Ìj”Ìt Ì‚Ìk”Ì| Ì‚Ìs”Ì~ Ì‚Ìu”Ì‚ Ì‚Ìy”Ìƒ Ì‚Ìz”Ì Ì‚Ì…”Ì Ì‚Ì‡”Ì” Ì‚Ì‹”Ì• Ì‚ÌŒ”Ì¡ Ì‚Ì˜”Ì£ Ì‚Ìš”Ì§ Ì‚Ì”Ì¨ Ì‚ÌŸ”Ì° Ì‚Ì§”Ì² Ì‚Ì©”Ì¶ Ì‚Ì­”Ì· Ì‚Ì®”ÌÂ Ì‚Ì¹”ÌÃ Ì‚Ìº”ÌÄ Ì‚Ì»”ÌÅ Ì‚Ì¼”” Ìƒ” Ìƒ	” Ìƒ
+” Ìƒ’” Ì…”& Ì…” Ì†” Ì†” Ì†”! Ì†”$ Ì†”( Ì† ”) Ì†!”5 Ì†-”6 Ì†.”< Ì†4”= Ì†5”ÌE Ì†=”ÌF Ì†>”ÌG Ì†?’” Ìˆ” Ìˆ–” Ì‰” Ì‰” Ì‰”  Ì‰”" Ì‰”# Ì‰”” Ì‹” Ì‹” Ì‹” Ì‹‘” ÌŒ‘”	 Ì”” Ì” Ì” Ì” Ì’” Ì” Ì’” Ì‘” Ì‘
+”” Ì’	” Ì’” Ì’” Ì’0—” Ì“” Ì“” Ì“	” Ì“” Ì“” Ì“”  Ì“–” Ì”” Ì”” Ì”	” Ì”” Ì””  Ì”’” Ì•” Ì•’” Ì—” Ì—’” Ì˜
+” Ì˜˜” Ì™” Ì™” Ì™” Ì™” Ì™” Ì™”& Ì™"”' Ì™#’” Ì›” Ì›˜” Ìœ” Ìœ” Ìœ” Ìœ”  Ìœ”% Ìœ!”) Ìœ%”+ Ìœ'Ü ” Ì” Ì” Ì” Ì” Ì”" Ì”# Ì”' Ì!”( Ì"”* Ì$”+ Ì%”/ Ì)”0 Ì*”8 Ì2”= Ì7”ÌA Ì;”ÌB Ì<”ÌQ ÌÌK”ÌR ÌÌL”ÌS ÌÌM‘”	 Ì’” Ì ” Ì Ÿ” Ì¡” Ì¡” Ì¡” Ì¡” Ì¡”# Ì¡”' Ì¡#”( Ì¡$”6 Ì¡2”7 Ì¡3”; Ì¡7”= Ì¡9”ÌB Ì¡>”ÌD Ì¡Ì@”ÌF Ì¡ÌBÜ ” Ì¢” Ì¢” Ì¢” Ì¢” Ì¢”" Ì¢”# Ì¢”' Ì¢!”( Ì¢"”* Ì¢$”+ Ì¢%”/ Ì¢)”0 Ì¢*”5 Ì¢/”6 Ì¢0”ÌA Ì¢;”ÌC Ì¢=”ÌD Ì¢>”ÌL Ì¢ÌF”ÌM Ì¢ÌG”ÌQ Ì¢ÌK”ÌR Ì¢ÌL”Ì` Ì¢ÌZ”Ìa Ì¢Ì[”Ìl Ì¢Ìf”Ìn Ì¢Ìh”Ìo Ì¢Ìi”Ìp Ì¢Ìj”Ìq Ì¢Ìk‘”	 Ì£’” Ì¥” Ì¥˜” Ì¦” Ì¦” Ì¦” Ì¦”  Ì¦”# Ì¦”$ Ì¦ ”& Ì¦"Ü ” Ì§” Ì§” Ì§” Ì§” Ì§”" Ì§”# Ì§”' Ì§!”( Ì§"”* Ì§$”+ Ì§%”/ Ì§)”0 Ì§*”8 Ì§2”< Ì§6”Ì@ Ì§:”ÌA Ì§;”ÌP Ì§ÌJ”ÌQ Ì§ÌK”ÌR Ì§ÌL‘”	 Ì¨š” Ì©” Ì©” Ì©” Ì©”  Ì©”# Ì©”) Ì©%”* Ì©&”3 Ì©/”5 Ì©1Ü ” Ìª” Ìª” Ìª” Ìª” Ìª”" Ìª”# Ìª”' Ìª!”( Ìª"”* Ìª$”+ Ìª%”/ Ìª)”0 Ìª*”8 Ìª2”< Ìª6”Ì@ Ìª:”ÌA Ìª;”ÌP ÌªÌJ”ÌQ ÌªÌK”ÌR ÌªÌL‘”	 Ì«’” Ì­” Ì­š” Ì®” Ì®” Ì®” Ì®”  Ì®”% Ì®!”- Ì®)”. Ì®*”7 Ì®3”9 Ì®5Ü ” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯” Ì¯”! Ì¯”" Ì¯”# Ì¯”$ Ì¯”, Ì¯&”/ Ì¯)”0 Ì¯*”1 Ì¯+”9 Ì¯3”: Ì¯4”; Ì¯5‘”	 Ì°š” Ì°” Ì°” Ì°” Ì°”% Ì°#”* Ì°(”2 Ì°0”3 Ì°1”= Ì°;”? Ì°=Ü ” Ì±” Ì±” Ì±” Ì±” Ì±” Ì±” Ì±” Ì±” Ì±” Ì±”! Ì±”" Ì±”# Ì±”$ Ì±”, Ì±&”/ Ì±)”0 Ì±*”1 Ì±+”9 Ì±3”: Ì±4”; Ì±5‘”	 Ì²š” Ì²” Ì²” Ì²” Ì²”% Ì²#”* Ì²(”2 Ì²0”3 Ì²1”8 Ì²6”: Ì²8Ü ” Ì³” Ì³” Ì³” Ì³” Ì³” Ì³” Ì³” Ì³” Ì³” Ì³”! Ì³”" Ì³”# Ì³”$ Ì³”/ Ì³)”2 Ì³,”3 Ì³-”4 Ì³.”? Ì³9”Ì@ Ì³:”ÌA Ì³;‘”	 Ì´˜” Ì¶” Ì¶” Ì¶	” Ì¶” Ì¶” Ì¶” Ì¶”  Ì¶’” Ì·” Ì·’” Ì¹” Ì¹”” Ìº	”
+ Ìº” Ìº” Ìº—” Ì»” Ì»” Ì»	” Ì»” Ì»”% Ì»!”& Ì»"–” Ì¼” Ì¼” Ì¼	” Ì¼” Ì¼” Ì¼’” Ì½” Ì½’” Ì¿” Ì¿˜” ÌÀ	” ÌÀ” ÌÀ” ÌÀ(” ÌÀ*”% ÌÀ:”' ÌÀ<”/ ÌÀÌN—” ÌÁ” ÌÁ” ÌÁ	” ÌÁ” ÌÁ”' ÌÁ#”( ÌÁ$—” ÌÂ” ÌÂ” ÌÂ	” ÌÂ” ÌÂ”' ÌÂ#”( ÌÂ$—” ÌÃ” ÌÃ” ÌÃ	” ÌÃ” ÌÃ”' ÌÃ#”( ÌÃ$–” ÌÄ” ÌÄ” ÌÄ	” ÌÄ” ÌÄ” ÌÄ’” ÌÅ” ÌÅ’” ÌÈ” ÌÈ”” ÌÉ	” ÌÉ” ÌÉ” ÌÉ8—” ÌÊ” ÌÊ” ÌÊ	” ÌÊ” ÌÊ”' ÌÊ#”( ÌÊ$–” ÌË” ÌË” ÌË	” ÌË” ÌË” ÌË’” ÌÌ” ÌÌ”” ÌÎ	” ÌÎ”	 ÌÎ” ÌÎ’” ÌÏ” ÌÏ˜” ÌĞ” ÌĞ” ÌĞ” ÌĞ” ÌĞ”  ÌĞ”' ÌĞ#”( ÌĞ$•” ÌÑ” ÌÑ” ÌÑ” ÌÑ” ÌÑ—” ÌÑ” ÌÑ” ÌÑ” ÌÑ'”  ÌÑ(”) ÌÑ1”* ÌÑ2•” ÌÒ” ÌÒ” ÌÒ” ÌÒ” ÌÒ—” ÌÒ” ÌÒ” ÌÒ” ÌÒ'”  ÌÒ(”* ÌÒ2”+ ÌÒ3—” ÌÓ” ÌÓ” ÌÓ	” ÌÓ” ÌÓ”' ÌÓ#”( ÌÓ$–” ÌÔ” ÌÔ” ÌÔ	” ÌÔ” ÌÔ” ÌÔ’” ÌÕ” ÌÕ’” Ì×” Ì×’” ÌØ	” ÌØ’” ÌÙ”< ÌÙ8Ü ” ÌÚ” ÌÚ	” ÌÚ” ÌÚ” ÌÚ” ÌÚ” ÌÚ”& ÌÚ"”' ÌÚ#”- ÌÚ)”0 ÌÚ,”1 ÌÚ-”3 ÌÚ/”4 ÌÚ0”7 ÌÚ3”8 ÌÚ4”: ÌÚ6”; ÌÚ7”= ÌÚ9”? ÌÚ;Ü ” ÌÛ” ÌÛ” ÌÛ” ÌÛ” ÌÛ” ÌÛ”  ÌÛ”! ÌÛ”% ÌÛ!”& ÌÛ"”, ÌÛ(”. ÌÛ*”1 ÌÛ-”2 ÌÛ.”3 ÌÛ/”6 ÌÛ2”7 ÌÛ3”8 ÌÛ4”9 ÌÛ5”: ÌÛ6›” ÌÜ” ÌÜ” ÌÜ” ÌÜ” ÌÜ” ÌÜ”( ÌÜ$”) ÌÜ%”* ÌÜ&”+ ÌÜ'”, ÌÜ(Ÿ” Ìİ” Ìİ” Ìİ” Ìİ” Ìİ” Ìİ”  Ìİ”# Ìİ”' Ìİ#”( Ìİ$”4 Ìİ0”5 Ìİ1”6 Ìİ2”7 Ìİ3”8 Ìİ4š” ÌŞ” ÌŞ” ÌŞ” ÌŞ” ÌŞ” ÌŞ”  ÌŞ”# ÌŞ”' ÌŞ#”( ÌŞ$‘”	 Ìß’” Ìà” Ìà–” Ìá” Ìá” Ìá	” Ìá” Ìá” Ìá’” Ìâ” Ìâ‘” ÌãÔrH–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜ Í‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
+ ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ì ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ÔrI’§missing¦pluginÃ¦genAbcÂÔ  ÔrJ”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache’ÔrK–¤type¥start£end«declarationªspecifiers¦source¶ExportNamedDeclarationÍïÍ	ÔrL•¤type¥start£end¬declarations¤kind³VariableDeclarationÍöÍ	‘ÔrM•¤type¥start£end¢id¤init²VariableDeclaratorÍúÍ	ÔrN”¤type¥start£end¤nameªIdentifierÍúÍ	¨SortTypeÀ£varÀK¶ExportNamedDeclarationÍ
+'ÍŞÔrO–¤type¥start£end¢idªsuperClass¤body°ClassDeclarationÍ
+.ÍŞNªIdentifierÍ
+4Í
+B®ListDataSourceNªIdentifierÍ
+KÍ
+Z¯BasicDataSourceÔrP”¤type¥start£end¤body©ClassBodyÍ
+[ÍŞ›ÔrQ˜¤type¥start£end¦static¨computed£key¤kind¥value°MethodDefinitionÍ
+bÍğÂÂNªIdentifierÍ
+bÍ
+m«constructor«constructorÔrR™¤type¥start£end¢idªexpression©generator¥async¦params¤body²FunctionExpressionÍ
+mÍğÀÂÂÂP®BlockStatementÍ
+pÍğ˜ÔrS”¤type¥start£endªexpression³ExpressionStatementÍ
+{Í
+ÔrT–¤type¥start£end¦callee©arguments¨optional®CallExpressionÍ
+{Í
+ÔrU“¤type¥start£end¥SuperÍ
+{Í
+€‘ÔrV”¤type¥start£end¨argument­SpreadElementÍ
+Í
+NªIdentifierÍ
+„Í
+©argumentsÂS³ExpressionStatementÍ
+™Í
+»ÔrW–¤type¥start£end¨operator¤left¥right´AssignmentExpressionÍ
+™Í
+º¡=ÔrX—¤type¥start£end¦object¨property¨computed¨optional°MemberExpressionÍ
+™Í
+¦U®ThisExpressionÍ
+™Í
+NªIdentifierÍ
+Í
+¦¨listDataÂÂT®CallExpressionÍ
+©Í
+ºNªIdentifierÍ
+©Í
+¸¯createListRangeÂS³ExpressionStatementÍ
+ÌÍ
+òW´AssignmentExpressionÍ
+ÌÍ
+ñ¡=X°MemberExpressionÍ
+ÌÍ
+İU®ThisExpressionÍ
+ÌÍ
+ĞNªIdentifierÍ
+ÑÍ
+İ¬originalDataÂÂT®CallExpressionÍ
+àÍ
+ñNªIdentifierÍ
+àÍ
+ï¯createListRangeÂS³ExpressionStatementÍ
+üÍW´AssignmentExpressionÍ
+üÍ¡=X°MemberExpressionÍ
+üÍU®ThisExpressionÍ
+üÍ NªIdentifierÍÍ¯currentCategoryÂÂÔrY•¤type¥start£end¥value£raw§LiteralÍÍÀ¤nullS³ExpressionStatementÍ*ÍCW´AssignmentExpressionÍ*ÍB¡=X°MemberExpressionÍ*Í=U®ThisExpressionÍ*Í.NªIdentifierÍ/Í=®currentKeywordÂÂY§LiteralÍ@ÍB ¢''S³ExpressionStatementÍVÍ~W´AssignmentExpressionÍVÍ}¡=X°MemberExpressionÍVÍjU®ThisExpressionÍVÍZNªIdentifierÍ[Íj¯currentSortTypeÂÂX°MemberExpressionÍmÍ}NªIdentifierÍmÍu¨SortTypeNªIdentifierÍvÍ}§DEFAULTÂÂS³ExpressionStatementÍÍ©W´AssignmentExpressionÍÍ¨¡=X°MemberExpressionÍÍ¤U®ThisExpressionÍÍ”NªIdentifierÍ•Í¤¯currentMinPriceÂÂY§LiteralÍ§Í¨ ¡0S³ExpressionStatementÍºÍâW´AssignmentExpressionÍºÍá¡=X°MemberExpressionÍºÍÎU®ThisExpressionÍºÍ¾NªIdentifierÍ¿ÍÎ¯currentMaxPriceÂÂX°MemberExpressionÍÑÍáNªIdentifierÍÑÍ×¦NumberNªIdentifierÍØÍá©MAX_VALUEÂÂQ°MethodDefinitionÍÍSÂÂNªIdentifierÍÍ"ªtotalCount¦methodR²FunctionExpressionÍ"ÍSÀÂÂÂP®BlockStatementÍ%ÍS‘V¯ReturnStatementÍ0ÍLX°MemberExpressionÍ7ÍKX°MemberExpressionÍ7ÍDU®ThisExpressionÍ7Í;NªIdentifierÍ<ÍD¨listDataÂÂNªIdentifierÍEÍK¦lengthÂÂQ°MethodDefinitionÍ{Í-ÂÂNªIdentifierÍ{Í‚§getData¦methodR²FunctionExpressionÍ‚Í-ÀÂÂÂ‘NªIdentifierÍƒÍˆ¥indexP®BlockStatementÍŠÍ-’ÔrZ–¤type¥start£end¤testªconsequent©alternate«IfStatementÍ•Í Ôr[–¤type¥start£end¤left¨operator¥right±LogicalExpressionÍ™ÍÃ[°BinaryExpressionÍ™Í¢NªIdentifierÍ™Í¥index¡<Y§LiteralÍ¡Í¢ ¡0¢||[°BinaryExpressionÍ¦ÍÃNªIdentifierÍ¦Í«¥index¢>=X°MemberExpressionÍ¯ÍÃX°MemberExpressionÍ¯Í¼U®ThisExpressionÍ¯Í³NªIdentifierÍ´Í¼¨listDataÂÂNªIdentifierÍ½ÍÃ¦lengthÂÂP®BlockStatementÍÅÍ ‘V¯ReturnStatementÍÔÍìX°MemberExpressionÍÛÍëX°MemberExpressionÍÛÍèU®ThisExpressionÍÛÍßNªIdentifierÍàÍè¨listDataÂÂY§LiteralÍéÍê ¡0ÃÂÀV¯ReturnStatementÍ
+Í&X°MemberExpressionÍÍ%X°MemberExpressionÍÍU®ThisExpressionÍÍNªIdentifierÍÍ¨listDataÂÂNªIdentifierÍÍ$¥indexÃÂQ°MethodDefinitionÍRÍ¾ÂÂNªIdentifierÍRÍZ¨pushData¦methodR²FunctionExpressionÍZÍ¾ÀÂÂÂP®BlockStatementÍ]Í¾’Z«IfStatementÍhÍ [°BinaryExpressionÍlÍ’X°MemberExpressionÍlÍ€X°MemberExpressionÍlÍyU®ThisExpressionÍlÍpNªIdentifierÍqÍy¨listDataÂÂNªIdentifierÍzÍ€¦lengthÂÂ¡<NªIdentifierÍƒÍ’¯MAX_DATA_LENGTHP®BlockStatementÍ”Í ’L³VariableDeclarationÍÍ;‘M²VariableDeclaratorÍÍ:NªIdentifierÍÍ'©dataToAddNªIdentifierÍ*Í:°goodsInitialList£letZ«IfStatementÍIÍ•[°BinaryExpressionÍMÍaX°MemberExpressionÍMÍ]NªIdentifierÍMÍV©dataToAddNªIdentifierÍWÍ]¦lengthÂÂ¡>Y§LiteralÍ`Ía ¡0P®BlockStatementÍcÍ••L³VariableDeclarationÍ˜Íª‘M²VariableDeclaratorÍœÍ©NªIdentifierÍœÍ¤¨newItemsÔr\”¤type¥start£end¨elements¯ArrayExpressionÍ§Í©£letS³ExpressionStatementÍ¼Í³T®CallExpressionÍ¼Í²X°MemberExpressionÍ¼ÍÍNªIdentifierÍ¼ÍÅ©dataToAddNªIdentifierÍÆÍÍ§forEachÂÂ‘R·ArrowFunctionExpressionÍÎÍ±ÀÂÂÂ‘NªIdentifierÍÎÍÒ¤itemP®BlockStatementÍÖÍ±‘S³ExpressionStatementÍíÍT®CallExpressionÍíÍX°MemberExpressionÍíÍúNªIdentifierÍíÍõ¨newItemsNªIdentifierÍöÍú¤pushÂÂ‘Ôr]•¤type¥start£end¦callee©arguments­NewExpressionÍûÍœNªIdentifierÍÿÍ±GoodsListItemType™X°MemberExpressionÍÍNªIdentifierÍÍ¤itemNªIdentifierÍÍ¨goodsImgÂÂX°MemberExpressionÍ Í.NªIdentifierÍ Í$¤itemNªIdentifierÍ%Í.©goodsNameÂÂX°MemberExpressionÍ0Í:NªIdentifierÍ0Í4¤itemNªIdentifierÍ5Í:¥titleÂÂX°MemberExpressionÍ<ÍFNªIdentifierÍ<Í@¤itemNªIdentifierÍAÍF¥priceÂÂX°MemberExpressionÍHÍUNªIdentifierÍHÍL¤itemNªIdentifierÍMÍU¨priceValÂÂX°MemberExpressionÍWÍgNªIdentifierÍWÍ[¤itemNªIdentifierÍ\Íg«reviewCountÂÂX°MemberExpressionÍiÍzNªIdentifierÍiÍm¤itemNªIdentifierÍnÍz¬positiveRateÂÂX°MemberExpressionÍ|Í‰NªIdentifierÍ|Í€¤itemNªIdentifierÍÍ‰¨categoryÂÂX°MemberExpressionÍ‹Í›NªIdentifierÍ‹Í¤itemNªIdentifierÍÍ›«aspectRatioÂÂÂÂS³ExpressionStatementÍíÍ$W´AssignmentExpressionÍíÍ#¡=X°MemberExpressionÍíÍşU®ThisExpressionÍíÍñNªIdentifierÍòÍş¬originalDataÂÂT®CallExpressionÍÍ#X°MemberExpressionÍÍX°MemberExpressionÍÍU®ThisExpressionÍÍNªIdentifierÍÍ¬originalDataÂÂNªIdentifierÍÍ¦concatÂÂ‘NªIdentifierÍÍ"¨newItemsÂS³ExpressionStatementÍUÍhT®CallExpressionÍUÍgX°MemberExpressionÍUÍeU®ThisExpressionÍUÍYNªIdentifierÍZÍe«applyFilterÂÂÂV¯ReturnStatementÍzÍ†Y§LiteralÍÍ…Ã¤trueÀÀV¯ReturnStatementÍªÍ·Y§LiteralÍ±Í¶Â¥falseQ°MethodDefinitionÍÒÍ2ÂÂNªIdentifierÍÒÍÜªreloadData¦methodR²FunctionExpressionÍÜÍ2ÀÂÂÂ‘NªIdentifierÍİÍä§newDataP®BlockStatementÍæÍ2’S³ExpressionStatementÍñÍ	W´AssignmentExpressionÍñÍ¡=X°MemberExpressionÍñÍşU®ThisExpressionÍñÍõNªIdentifierÍöÍş¨listDataÂÂNªIdentifierÍÍ§newDataS³ExpressionStatementÍÍ+T®CallExpressionÍÍ*X°MemberExpressionÍÍ(U®ThisExpressionÍÍNªIdentifierÍÍ(°notifyDataReloadÂÂÂQ°MethodDefinitionÍJÍ	ÂÂNªIdentifierÍJÍU«applyFilter¦methodR²FunctionExpressionÍUÍ	ÀÂÂÂP®BlockStatementÍXÍ	—L³VariableDeclarationÍcÍ‚‘M²VariableDeclaratorÍgÍNªIdentifierÍgÍm¦resultX°MemberExpressionÍpÍU®ThisExpressionÍpÍtNªIdentifierÍuÍ¬originalDataÂÂ£letZ«IfStatementÍ Í$[°BinaryExpressionÍ¤ÍÁX°MemberExpressionÍ¤Í¸U®ThisExpressionÍ¤Í¨NªIdentifierÍ©Í¸¯currentCategoryÂÂ£!==Y§LiteralÍ½ÍÁÀ¤nullP®BlockStatementÍÃÍ$‘S³ExpressionStatementÍÒÍW´AssignmentExpressionÍÒÍ¡=NªIdentifierÍÒÍØ¦resultT®CallExpressionÍÛÍX°MemberExpressionÍÛÍèNªIdentifierÍÛÍá¦resultNªIdentifierÍâÍè¦filterÂÂ‘R·ArrowFunctionExpressionÍéÍÀÃÂÂ‘NªIdentifierÍéÍí¤item[°BinaryExpressionÍñÍX°MemberExpressionÍñÍşNªIdentifierÍñÍõ¤itemNªIdentifierÍöÍş¨categoryÂÂ£===X°MemberExpressionÍÍU®ThisExpressionÍÍNªIdentifierÍÍ¯currentCategoryÂÂÂÀZ«IfStatementÍCÍ [±LogicalExpressionÍGÍX°MemberExpressionÍGÍZU®ThisExpressionÍGÍKNªIdentifierÍLÍZ®currentKeywordÂÂ¢&&[°BinaryExpressionÍ^ÍT®CallExpressionÍ^ÍxX°MemberExpressionÍ^ÍvX°MemberExpressionÍ^ÍqU®ThisExpressionÍ^ÍbNªIdentifierÍcÍq®currentKeywordÂÂNªIdentifierÍrÍv¤trimÂÂÂ£!==Y§LiteralÍ}Í ¢''P®BlockStatementÍÍ ‘S³ExpressionStatementÍÍõW´AssignmentExpressionÍÍô¡=NªIdentifierÍÍ–¦resultT®CallExpressionÍ™ÍôX°MemberExpressionÍ™Í¦NªIdentifierÍ™ÍŸ¦resultNªIdentifierÍ Í¦¦filterÂÂ‘R·ArrowFunctionExpressionÍ§ÍóÀÃÂÂ‘NªIdentifierÍ§Í«¤itemT®CallExpressionÍ¯ÍóX°MemberExpressionÍ¯ÍĞT®CallExpressionÍ¯ÍÇX°MemberExpressionÍ¯ÍÅX°MemberExpressionÍ¯Í¹NªIdentifierÍ¯Í³¤itemNªIdentifierÍ´Í¹¥titleÂÂNªIdentifierÍºÍÅ«toLowerCaseÂÂÂNªIdentifierÍÈÍĞ¨includesÂÂ‘T®CallExpressionÍÑÍòX°MemberExpressionÍÑÍğX°MemberExpressionÍÑÍäU®ThisExpressionÍÑÍÕNªIdentifierÍÖÍä®currentKeywordÂÂNªIdentifierÍåÍğ«toLowerCaseÂÂÂÂÂÀZ«IfStatementÍ Í[°BinaryExpressionÍ$Í<X°MemberExpressionÍ$Í8U®ThisExpressionÍ$Í(NªIdentifierÍ)Í8¯currentMinPriceÂÂ¡>Y§LiteralÍ;Í< ¡0P®BlockStatementÍ>Í‘S³ExpressionStatementÍMÍ“W´AssignmentExpressionÍMÍ’¡=NªIdentifierÍMÍS¦resultT®CallExpressionÍVÍ’X°MemberExpressionÍVÍcNªIdentifierÍVÍ\¦resultNªIdentifierÍ]Íc¦filterÂÂ‘R·ArrowFunctionExpressionÍdÍ‘ÀÃÂÂ‘NªIdentifierÍdÍh¤item[°BinaryExpressionÍlÍ‘X°MemberExpressionÍlÍyNªIdentifierÍlÍp¤itemNªIdentifierÍqÍy¨priceValÂÂ¢>=X°MemberExpressionÍ}Í‘U®ThisExpressionÍ}ÍNªIdentifierÍ‚Í‘¯currentMinPriceÂÂÂÀZ«IfStatementÍ¨Í5[°BinaryExpressionÍ¬ÍÓX°MemberExpressionÍ¬ÍÀU®ThisExpressionÍ¬Í°NªIdentifierÍ±ÍÀ¯currentMaxPriceÂÂ¡<X°MemberExpressionÍÃÍÓNªIdentifierÍÃÍÉ¦NumberNªIdentifierÍÊÍÓ©MAX_VALUEÂÂP®BlockStatementÍÕÍ5‘S³ExpressionStatementÍäÍ*W´AssignmentExpressionÍäÍ)¡=NªIdentifierÍäÍê¦resultT®CallExpressionÍíÍ)X°MemberExpressionÍíÍúNªIdentifierÍíÍó¦resultNªIdentifierÍôÍú¦filterÂÂ‘R·ArrowFunctionExpressionÍûÍ(ÀÃÂÂ‘NªIdentifierÍûÍÿ¤item[°BinaryExpressionÍÍ(X°MemberExpressionÍÍNªIdentifierÍÍ¤itemNªIdentifierÍÍ¨priceValÂÂ¢<=X°MemberExpressionÍÍ(U®ThisExpressionÍÍNªIdentifierÍÍ(¯currentMaxPriceÂÂÂÀZ«IfStatementÍQÍà[°BinaryExpressionÍUÍ€X°MemberExpressionÍUÍiU®ThisExpressionÍUÍYNªIdentifierÍZÍi¯currentSortTypeÂÂ£===X°MemberExpressionÍnÍ€NªIdentifierÍnÍv¨SortTypeNªIdentifierÍwÍ€©PRICE_ASCÂÂP®BlockStatementÍ‚ÍË‘S³ExpressionStatementÍ‘ÍÀT®CallExpressionÍ‘Í¿X°MemberExpressionÍ‘ÍœNªIdentifierÍ‘Í—¦resultNªIdentifierÍ˜Íœ¤sortÂÂ‘R·ArrowFunctionExpressionÍÍ¾ÀÃÂÂ’NªIdentifierÍÍŸ¡aNªIdentifierÍ¡Í¢¡b[°BinaryExpressionÍ§Í¾X°MemberExpressionÍ§Í±NªIdentifierÍ§Í¨¡aNªIdentifierÍ©Í±¨priceValÂÂ¡-X°MemberExpressionÍ´Í¾NªIdentifierÍ´Íµ¡bNªIdentifierÍ¶Í¾¨priceValÂÂÂZ«IfStatementÍÚÍà[°BinaryExpressionÍŞÍ
+X°MemberExpressionÍŞÍòU®ThisExpressionÍŞÍâNªIdentifierÍãÍò¯currentSortTypeÂÂ£===X°MemberExpressionÍ÷Í
+NªIdentifierÍ÷Íÿ¨SortTypeNªIdentifierÍ Í
+ªPRICE_DESCÂÂP®BlockStatementÍÍU‘S³ExpressionStatementÍÍJT®CallExpressionÍÍIX°MemberExpressionÍÍ&NªIdentifierÍÍ!¦resultNªIdentifierÍ"Í&¤sortÂÂ‘R·ArrowFunctionExpressionÍ'ÍHÀÃÂÂ’NªIdentifierÍ(Í)¡aNªIdentifierÍ+Í,¡b[°BinaryExpressionÍ1ÍHX°MemberExpressionÍ1Í;NªIdentifierÍ1Í2¡bNªIdentifierÍ3Í;¨priceValÂÂ¡-X°MemberExpressionÍ>ÍHNªIdentifierÍ>Í?¡aNªIdentifierÍ@ÍH¨priceValÂÂÂZ«IfStatementÍdÍà[°BinaryExpressionÍhÍX°MemberExpressionÍhÍ|U®ThisExpressionÍhÍlNªIdentifierÍmÍ|¯currentSortTypeÂÂ£===X°MemberExpressionÍÍNªIdentifierÍÍ‰¨SortTypeNªIdentifierÍŠÍ¥SALESÂÂP®BlockStatementÍ‘Íà‘S³ExpressionStatementÍ ÍÕT®CallExpressionÍ ÍÔX°MemberExpressionÍ Í«NªIdentifierÍ Í¦¦resultNªIdentifierÍ§Í«¤sortÂÂ‘R·ArrowFunctionExpressionÍ¬ÍÓÀÃÂÂ’NªIdentifierÍ­Í®¡aNªIdentifierÍ°Í±¡b[°BinaryExpressionÍ¶ÍÓX°MemberExpressionÍ¶ÍÃNªIdentifierÍ¶Í·¡bNªIdentifierÍ¸ÍÃ«reviewCountÂÂ¡-X°MemberExpressionÍÆÍÓNªIdentifierÍÆÍÇ¡aNªIdentifierÍÈÍÓ«reviewCountÂÂÂÀS³ExpressionStatementÍêÍT®CallExpressionÍêÍX°MemberExpressionÍêÍùU®ThisExpressionÍêÍîNªIdentifierÍïÍùªreloadDataÂÂ‘NªIdentifierÍúÍ ¦resultÂQ°MethodDefinitionÍ)Í†ÂÂNªIdentifierÍ)Í/¦filter¦methodR²FunctionExpressionÍ/Í†ÀÂÂÂ‘NªIdentifierÍ0Í7§keywordP®BlockStatementÍ9Í†’S³ExpressionStatementÍDÍbW´AssignmentExpressionÍDÍa¡=X°MemberExpressionÍDÍWU®ThisExpressionÍDÍHNªIdentifierÍIÍW®currentKeywordÂÂNªIdentifierÍZÍa§keywordS³ExpressionStatementÍlÍT®CallExpressionÍlÍ~X°MemberExpressionÍlÍ|U®ThisExpressionÍlÍpNªIdentifierÍqÍ|«applyFilterÂÂÂQ°MethodDefinitionÍ›ÍkÂÂNªIdentifierÍ›Í©®advancedFilter¦methodR²FunctionExpressionÍ©ÍkÀÂÂÂ“NªIdentifierÍªÍ²¨minPriceNªIdentifierÍ´Í¼¨maxPriceNªIdentifierÍ¾ÍÆ¨sortTypeP®BlockStatementÍÈÍk”S³ExpressionStatementÍÓÍóW´AssignmentExpressionÍÓÍò¡=X°MemberExpressionÍÓÍçU®ThisExpressionÍÓÍ×NªIdentifierÍØÍç¯currentMinPriceÂÂNªIdentifierÍêÍò¨minPriceS³ExpressionStatementÍıÍW´AssignmentExpressionÍıÍ¡=X°MemberExpressionÍıÍU®ThisExpressionÍıÍNªIdentifierÍÍ¯currentMaxPriceÂÂNªIdentifierÍÍ¨maxPriceS³ExpressionStatementÍ'ÍGW´AssignmentExpressionÍ'ÍF¡=X°MemberExpressionÍ'Í;U®ThisExpressionÍ'Í+NªIdentifierÍ,Í;¯currentSortTypeÂÂNªIdentifierÍ>ÍF¨sortTypeS³ExpressionStatementÍQÍdT®CallExpressionÍQÍcX°MemberExpressionÍQÍaU®ThisExpressionÍQÍUNªIdentifierÍVÍa«applyFilterÂÂÂQ°MethodDefinitionÍÍëÂÂNªIdentifierÍÍ‘°filterByCategory¦methodR²FunctionExpressionÍ‘ÍëÀÂÂÂ‘NªIdentifierÍ’Íš¨categoryP®BlockStatementÍœÍë’S³ExpressionStatementÍ§ÍÇW´AssignmentExpressionÍ§ÍÆ¡=X°MemberExpressionÍ§Í»U®ThisExpressionÍ§Í«NªIdentifierÍ¬Í»¯currentCategoryÂÂNªIdentifierÍ¾ÍÆ¨categoryS³ExpressionStatementÍÑÍäT®CallExpressionÍÑÍãX°MemberExpressionÍÑÍáU®ThisExpressionÍÑÍÕNªIdentifierÍÖÍá«applyFilterÂÂÂQ°MethodDefinitionÍñÍÂÂNªIdentifierÍñÍõ¤sort¦methodR²FunctionExpressionÍõÍÀÂÂÂ‘NªIdentifierÍöÍú¤typeP®BlockStatementÍüÍ•L³VariableDeclarationÍ#ÍC‘M²VariableDeclaratorÍ'ÍBNªIdentifierÍ'Í/¨sortTypeX°MemberExpressionÍ2ÍBNªIdentifierÍ2Í:¨SortTypeNªIdentifierÍ;ÍB§DEFAULTÂÂ£letZ«IfStatementÍMÍˆ[°BinaryExpressionÍQÍ[NªIdentifierÍQÍU¤type£===Y§LiteralÍZÍ[¡1S³ExpressionStatementÍjÍˆW´AssignmentExpressionÍjÍ‡¡=NªIdentifierÍjÍr¨sortTypeX°MemberExpressionÍuÍ‡NªIdentifierÍuÍ}¨SortTypeNªIdentifierÍ~Í‡©PRICE_ASCÂÂÀZ«IfStatementÍ’ÍÎ[°BinaryExpressionÍ–Í NªIdentifierÍ–Íš¤type£===Y§LiteralÍŸÍ ¡2S³ExpressionStatementÍ¯ÍÎW´AssignmentExpressionÍ¯ÍÍ¡=NªIdentifierÍ¯Í·¨sortTypeX°MemberExpressionÍºÍÍNªIdentifierÍºÍÂ¨SortTypeNªIdentifierÍÃÍÍªPRICE_DESCÂÂÀS³ExpressionStatementÍØÍøW´AssignmentExpressionÍØÍ÷¡=X°MemberExpressionÍØÍìU®ThisExpressionÍØÍÜNªIdentifierÍİÍì¯currentSortTypeÂÂNªIdentifierÍïÍ÷¨sortTypeS³ExpressionStatementÍÍT®CallExpressionÍÍX°MemberExpressionÍÍU®ThisExpressionÍÍNªIdentifierÍÍ«applyFilterÂÂÂQ°MethodDefinitionÍ;ÍÛÂÂNªIdentifierÍ;ÍB§shuffle¦methodR²FunctionExpressionÍBÍÛÀÂÂÂP®BlockStatementÍEÍÛ’Ôr^—¤type¥start£end¤init¤test¦update¤body¬ForStatementÍÍŸL³VariableDeclarationÍ“Í·‘M²VariableDeclaratorÍ—Í·NªIdentifierÍ—Í˜¡i[°BinaryExpressionÍ›Í·X°MemberExpressionÍ›Í³X°MemberExpressionÍ›Í¬U®ThisExpressionÍ›ÍŸNªIdentifierÍ Í¬¬originalDataÂÂNªIdentifierÍ­Í³¦lengthÂÂ¡-Y§LiteralÍ¶Í·¡1£let[°BinaryExpressionÍ¹Í¾NªIdentifierÍ¹Íº¡i¡>Y§LiteralÍ½Í¾ ¡0Ôr_–¤type¥start£end¨operator¦prefix¨argument°UpdateExpressionÍÀÍÃ¢--ÂNªIdentifierÍÀÍÁ¡iP®BlockStatementÍÅÍŸ”L³VariableDeclarationÍÔÍ‘M²VariableDeclaratorÍÚÍNªIdentifierÍÚÍÛ¡jT®CallExpressionÍŞÍX°MemberExpressionÍŞÍèNªIdentifierÍŞÍâ¤MathNªIdentifierÍãÍè¥floorÂÂ‘[°BinaryExpressionÍéÍ T®CallExpressionÍéÍöX°MemberExpressionÍéÍôNªIdentifierÍéÍí¤MathNªIdentifierÍîÍô¦randomÂÂÂ¡*[°BinaryExpressionÍúÍÿNªIdentifierÍúÍû¡i¡+Y§LiteralÍşÍÿ¡1Â¥constL³VariableDeclarationÍÍ0‘M²VariableDeclaratorÍÍ/NªIdentifierÍÍ¤tempX°MemberExpressionÍÍ/X°MemberExpressionÍÍ,U®ThisExpressionÍÍNªIdentifierÍ Í,¬originalDataÂÂNªIdentifierÍ-Í.¡iÃÂ£letS³ExpressionStatementÍ>ÍjW´AssignmentExpressionÍ>Íi¡=X°MemberExpressionÍ>ÍRX°MemberExpressionÍ>ÍOU®ThisExpressionÍ>ÍBNªIdentifierÍCÍO¬originalDataÂÂNªIdentifierÍPÍQ¡iÃÂX°MemberExpressionÍUÍiX°MemberExpressionÍUÍfU®ThisExpressionÍUÍYNªIdentifierÍZÍf¬originalDataÂÂNªIdentifierÍgÍh¡jÃÂS³ExpressionStatementÍxÍ”W´AssignmentExpressionÍxÍ“¡=X°MemberExpressionÍxÍŒX°MemberExpressionÍxÍ‰U®ThisExpressionÍxÍ|NªIdentifierÍ}Í‰¬originalDataÂÂNªIdentifierÍŠÍ‹¡jÃÂNªIdentifierÍÍ“¤tempS³ExpressionStatementÍÁÍÔT®CallExpressionÍÁÍÓX°MemberExpressionÍÁÍÑU®ThisExpressionÍÁÍÅNªIdentifierÍÆÍÑ«applyFilterÂÂÂÀ’Ôr`•¤type¥start£endªspecifiers¦source±ImportDeclarationÍiÍ­’Ôra•¤type¥start£end¨imported¥local¯ImportSpecifierÍrÍ‚NªIdentifierÍrÍ‚°goodsInitialListNªIdentifierÍrÍ‚°goodsInitialLista¯ImportSpecifierÍ„Í•NªIdentifierÍ„Í•±GoodsListItemTypeNªIdentifierÍ„Í•±GoodsListItemTypeY§LiteralÍÍ¬­./InitialData¯'./InitialData'`±ImportDeclarationÍ¯Íú’a¯ImportSpecifierÍ¸ÍÅNªIdentifierÍ¸ÍÅ­MAGNIFICATIONNªIdentifierÍ¸ÍÅ­MAGNIFICATIONa¯ImportSpecifierÍÇÍÖNªIdentifierÍÇÍÖ¯MAX_DATA_LENGTHNªIdentifierÍÇÍÖ¯MAX_DATA_LENGTHY§LiteralÍŞÍù¹../common/CommonConstants»'../common/CommonConstants'
